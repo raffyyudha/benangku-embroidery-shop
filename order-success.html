@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>Order Successful - Embroprime</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/plugins.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <style>
+        body {
+            background: #1a1a1a;
+            color: #fff;
+            font-family: 'Karla', sans-serif;
+        }
+        
+        .success-container {
+            max-width: 800px;
+            margin: 80px auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+        
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            animation: scaleIn 0.5s ease;
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+        
+        .success-icon i {
+            font-size: 50px;
+            color: #fff;
+        }
+        
+        h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .order-id {
+            color: #be9a45;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+        
+        .success-message {
+            color: #bbb;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+        
+        .order-details {
+            background: #242424;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #333;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            color: #999;
+        }
+        
+        .detail-value {
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        .download-section {
+            background: #242424;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .download-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .download-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            background: #1a1a1a;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .download-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .download-icon {
+            width: 50px;
+            height: 50px;
+            background: #be9a45;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .download-icon i {
+            font-size: 24px;
+            color: #000;
+        }
+        
+        .download-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .download-meta {
+            font-size: 13px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .download-btn {
+            background: #be9a45;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        
+        .download-btn:hover {
+            background: #d4af37;
+            transform: translateY(-2px);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn-primary {
+            background: #be9a45;
+            color: #000;
+            padding: 15px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background: #d4af37;
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: #fff;
+            padding: 15px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            border: 2px solid #555;
+            transition: all 0.3s;
+        }
+        
+        .btn-secondary:hover {
+            border-color: #be9a45;
+            color: #be9a45;
+        }
+        
+        .info-box {
+            background: rgba(190, 154, 69, 0.1);
+            border: 1px solid rgba(190, 154, 69, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .info-box i {
+            color: #be9a45;
+            margin-right: 10px;
+        }
+    </style>
+    <link rel="stylesheet" href="css/watermark.css">
+    <link rel="stylesheet" href="css/global-styles.css">
+</head>
+<body>
+    <div class="success-container">
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        
+        <h1>Order Successful!</h1>
+        <div class="order-id" id="orderIdDisplay">Order #...</div>
+        <p class="success-message">
+            Thank you for your purchase! Your payment has been processed successfully.<br>
+            You can now download your digital products below.
+        </p>
+        
+        <div id="orderContent">
+            <div style="text-align: center; padding: 40px;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 48px; color: #be9a45;"></i>
+                <p style="margin-top: 20px; color: #999;">Loading order details...</p>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="index.html" class="btn-primary">Continue Shopping</a>
+            <a href="my-orders.html" class="btn-secondary">View All Orders</a>
+        </div>
+        
+        <div class="info-box">
+            <i class="fas fa-info-circle"></i>
+            <strong>Important:</strong> Download links will expire in 48 hours and can be used up to 3 times. 
+            Please download your files as soon as possible.
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/supabase-config.js"></script>
+    <script src="./js/paypal-config.js"></script>
+    
+    <script>
+        async function loadOrderDetails() {
+            try {
+                // Get order ID from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const orderId = urlParams.get('orderId');
+                
+                if (!orderId) {
+                    throw new Error('No order ID provided');
+                }
+                
+                // Fetch order details (without download_links to avoid schema issues)
+                const { data: order, error } = await supabase
+                    .from('orders')
+                    .select(`
+                        *,
+                        order_items (
+                            *,
+                            products (
+                                title,
+                                product_images (image_url, is_thumbnail),
+                                product_files (file_name, file_size)
+                            )
+                        )
+                    `)
+                    .eq('id', orderId)
+                    .single();
+                
+                if (error) throw error;
+                
+                // Fetch download links separately with schema fallback
+                let links = await fetchOrderDownloadLinks(order.id);
+                order._download_links = links; // normalized
+
+                // If links missing, try to generate on-the-fly (handles legacy orders or RLS updates)
+                try {
+                    const need = (order.order_items||[]).filter(it => !links.some(l=> l.product_id === it.product_id));
+                    if (need.length) {
+                        const { data: { user } } = await supabase.auth.getUser();
+                        for (const it of need) {
+                            try{ await generateDownloadLink(order.id, it.product_id, user?.id); }catch(e){ console.warn('ensure link gen failed:', e?.message||e); }
+                        }
+                        links = await fetchOrderDownloadLinks(order.id);
+                        order._download_links = links;
+                    }
+                } catch(e){ console.warn('ensure download links step skipped:', e?.message||e); }
+
+                // Display order ID
+                document.getElementById('orderIdDisplay').textContent = `Order #${order.id.substring(0, 8).toUpperCase()}`;
+                
+                // Render order details
+                renderOrderDetails(order);
+                
+            } catch (error) {
+                console.error('Error loading order:', error);
+                document.getElementById('orderContent').innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #e74c3c;"></i>
+                        <p style="margin-top: 20px; color: #e74c3c;">Error loading order details</p>
+                        <p style="color: #999;">${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        async function fetchOrderDownloadLinks(orderId){
+            // Try schema B (product_id)
+            try{
+                const { data } = await supabase
+                  .from('download_links')
+                  .select('token, expires_at, download_count, max_downloads, product_id')
+                  .eq('order_id', orderId)
+                  .order('created_at',{ascending:false});
+                if (Array.isArray(data)) return data.map(r=>({
+                    token:r.token, expires_at:r.expires_at,
+                    download_count:r.download_count, max_downloads:r.max_downloads,
+                    product_id:r.product_id
+                }));
+            }catch(e){ console.warn('order-success: query via product_id failed', e?.message||e); }
+            // Fallback schema A (product_file_id -> product_files -> product_id)
+            try{
+                const { data } = await supabase
+                  .from('download_links')
+                  .select('token, expires_at, downloads_remaining, product_file_id, product_files:product_file_id ( product_id )')
+                  .eq('order_id', orderId)
+                  .order('created_at',{ascending:false});
+                if (Array.isArray(data)) return data.map(r=>({
+                    token:r.token, expires_at:r.expires_at,
+                    downloads_remaining:r.downloads_remaining,
+                    product_id: r.product_files?.product_id || null
+                }));
+            }catch(e){ console.warn('order-success: query via product_file_id failed', e?.message||e); }
+            return [];
+        }
+
+        function renderOrderDetails(order) {
+            const html = `
+                <div class="order-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Order Date</span>
+                        <span class="detail-value">${new Date(order.created_at).toLocaleDateString()}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Payment Method</span>
+                        <span class="detail-value">PayPal</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Total Items</span>
+                        <span class="detail-value">${order.order_items.length}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Total Amount</span>
+                        <span class="detail-value" style="color: #be9a45; font-size: 20px;">$${parseFloat(order.total_amount).toFixed(2)}</span>
+                    </div>
+                </div>
+                
+                <div class="download-section">
+                    <h2 class="download-title">
+                        <i class="fas fa-download"></i> Your Downloads
+                    </h2>
+                    ${order.order_items.map((item, index) => {
+                        const downloadLink = (order._download_links||[]).find(link => link.product_id === item.product_id);
+                        const fileSize = item.products.product_files?.[0]?.file_size;
+                        const fileSizeMB = fileSize ? (fileSize / 1024 / 1024).toFixed(2) : 'N/A';
+                        
+                        return `
+                            <div class="download-item">
+                                <div class="download-info">
+                                    <div class="download-icon">
+                                        <i class="fas fa-file-archive"></i>
+                                    </div>
+                                    <div>
+                                        <div class="download-name">${item.products.title}</div>
+                                        <div class="download-meta">
+                                            ${fileSizeMB} MB · 
+                                            ${downloadLink ? (
+                                                (downloadLink.max_downloads != null && downloadLink.download_count != null)
+                                                    ? `${downloadLink.download_count}/${downloadLink.max_downloads} downloads used`
+                                                    : (downloadLink.downloads_remaining != null ? `${downloadLink.downloads_remaining} remaining` : 'Ready')
+                                                ) : 'Preparing...'}
+                                        </div>
+                                    </div>
+                                </div>
+                                ${downloadLink ? `
+                                    <a href="download.html?token=${downloadLink.token}" class="download-btn">
+                                        <i class="fas fa-download"></i>
+                                        Download
+                                    </a>
+                                ` : `
+                                    <span style="color: #999;">Preparing...</span>
+                                `}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+            
+            document.getElementById('orderContent').innerHTML = html;
+        }
+        
+        // Load order on page load
+        loadOrderDetails();
+    </script>
+</body>
+</html>

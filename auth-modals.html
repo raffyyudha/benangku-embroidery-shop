@@ -1,0 +1,148 @@
+<!-- Login Modal -->
+<div id="loginModal" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 10px;">
+            <div class="modal-header" style="border-bottom: 2px solid #a8741a;">
+                <h5 class="modal-title" style="color: #a8741a; font-weight: bold;">Login to Embroprime</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 30px;">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail" style="font-weight: 600;">Email Address</label>
+                        <input type="email" class="form-control" id="loginEmail" placeholder="your@email.com" required style="border-radius: 5px; border: 1px solid #ddd; padding: 10px;">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword" style="font-weight: 600;">Password</label>
+                        <input type="password" class="form-control" id="loginPassword" placeholder="••••••••" required style="border-radius: 5px; border: 1px solid #ddd; padding: 10px;">
+                    </div>
+                    <div class="form-group text-right">
+                        <a href="#" class="text-muted" style="font-size: 14px;">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="btn btn-block" style="background: #a8741a; color: white; font-weight: 600; padding: 12px; border-radius: 5px; border: none;">
+                        Login
+                    </button>
+                </form>
+                <div class="text-center mt-3">
+                    <p class="mb-2">or continue with</p>
+                    <button type="button" class="btn btn-outline-secondary btn-block" onclick="EmbropAuth.signInWithGoogle()" style="border-radius: 5px;">
+                        <i class="fa fa-google"></i> Sign in with Google
+                    </button>
+                </div>
+                <div class="text-center mt-4">
+                    <p>Don't have an account? <a href="#" data-dismiss="modal" data-toggle="modal" data-target="#registerModal" style="color: #a8741a; font-weight: 600;">Sign up</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Register Modal -->
+<div id="registerModal" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 10px;">
+            <div class="modal-header" style="border-bottom: 2px solid #a8741a;">
+                <h5 class="modal-title" style="color: #a8741a; font-weight: bold;">Create Account</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 30px;">
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="registerName" style="font-weight: 600;">Full Name</label>
+                        <input type="text" class="form-control" id="registerName" placeholder="John Doe" required style="border-radius: 5px; border: 1px solid #ddd; padding: 10px;">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail" style="font-weight: 600;">Email Address</label>
+                        <input type="email" class="form-control" id="registerEmail" placeholder="your@email.com" required style="border-radius: 5px; border: 1px solid #ddd; padding: 10px;">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword" style="font-weight: 600;">Password</label>
+                        <input type="password" class="form-control" id="registerPassword" placeholder="••••••••" required minlength="6" style="border-radius: 5px; border: 1px solid #ddd; padding: 10px;">
+                        <small class="form-text text-muted">Minimum 6 characters</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerConfirmPassword" style="font-weight: 600;">Confirm Password</label>
+                        <input type="password" class="form-control" id="registerConfirmPassword" placeholder="••••••••" required minlength="6" style="border-radius: 5px; border: 1px solid #ddd; padding: 10px;">
+                    </div>
+                    <div class="form-check mb-3">
+                        <input type="checkbox" class="form-check-input" id="agreeTerms" required>
+                        <label class="form-check-label" for="agreeTerms" style="font-size: 14px;">
+                            I agree to the <a href="#" style="color: #a8741a;">Terms of Service</a> and <a href="#" style="color: #a8741a;">Privacy Policy</a>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-block" style="background: #a8741a; color: white; font-weight: 600; padding: 12px; border-radius: 5px; border: none;">
+                        Create Account
+                    </button>
+                </form>
+                <div class="text-center mt-3">
+                    <p class="mb-2">or continue with</p>
+                    <button type="button" class="btn btn-outline-secondary btn-block" onclick="EmbropAuth.signInWithGoogle()" style="border-radius: 5px;">
+                        <i class="fa fa-google"></i> Sign in with Google
+                    </button>
+                </div>
+                <div class="text-center mt-4">
+                    <p>Already have an account? <a href="#" data-dismiss="modal" data-toggle="modal" data-target="#loginModal" style="color: #a8741a; font-weight: 600;">Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Handle Login Form
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+    const button = e.target.querySelector('button[type="submit"]');
+    
+    button.disabled = true;
+    button.textContent = 'Logging in...';
+    
+    try {
+        await EmbropAuth.signIn(email, password);
+        $('#loginModal').modal('hide');
+        alert('Login successful!');
+        window.location.reload();
+    } catch (error) {
+        alert('Login failed: ' + error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Login';
+    }
+});
+
+// Handle Register Form
+document.getElementById('registerForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const name = document.getElementById('registerName').value;
+    const email = document.getElementById('registerEmail').value;
+    const password = document.getElementById('registerPassword').value;
+    const confirmPassword = document.getElementById('registerConfirmPassword').value;
+    const button = e.target.querySelector('button[type="submit"]');
+    
+    if (password !== confirmPassword) {
+        alert('Passwords do not match!');
+        return;
+    }
+    
+    button.disabled = true;
+    button.textContent = 'Creating account...';
+    
+    try {
+        await EmbropAuth.signUp(email, password, name);
+        $('#registerModal').modal('hide');
+        alert('Account created! Please check your email to verify your account.');
+        $('#loginModal').modal('show');
+    } catch (error) {
+        alert('Registration failed: ' + error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Create Account';
+    }
+});
+</script>

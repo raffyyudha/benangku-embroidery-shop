@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Black Background Favicon</title>
+</head>
+<body>
+    <canvas id="canvas" width="32" height="32" style="border: 1px solid #ccc; image-rendering: pixelated;"></canvas>
+    <br><br>
+    <button onclick="downloadFavicon()">Download Favicon</button>
+    <button onclick="copyToClipboard()">Copy as Data URL</button>
+    
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Draw black background
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, 32, 32);
+        
+        // Draw golden "E" for EMBRO
+        ctx.fillStyle = '#d4af37';
+        ctx.font = 'bold 24px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('E', 16, 16);
+        
+        function downloadFavicon() {
+            const link = document.createElement('a');
+            link.download = 'favicon-black.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function copyToClipboard() {
+            const dataURL = canvas.toDataURL('image/png');
+            navigator.clipboard.writeText(dataURL).then(() => {
+                alert('Data URL copied to clipboard!');
+            });
+        }
+        
+        // Auto download after 1 second
+        setTimeout(() => {
+            downloadFavicon();
+        }, 1000);
+    </script>
+</body>
+</html>

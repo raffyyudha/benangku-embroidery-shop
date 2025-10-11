@@ -1,0 +1,107 @@
+================================================================================
+                    EMBROPRIME - QUICK SETUP GUIDE
+================================================================================
+
+📌 STEP 1: DATABASE TABLES (5 menit)
+────────────────────────────────────────────────────────────────────────────
+1. Buka: https://supabase.com/dashboard/project/rpedarpzosdpjtmcailf
+2. Klik: SQL Editor → New Query
+3. Copy semua isi file: database_setup.sql
+4. Paste → RUN
+5. Verify: Table Editor → harus ada 15 tables
+
+================================================================================
+
+📌 STEP 2: STORAGE BUCKETS (3 menit)
+────────────────────────────────────────────────────────────────────────────
+1. Klik: Storage → New Bucket
+2. Create 4 buckets:
+
+   Bucket 1: product-images
+   ├─ Public: ✅ YES
+   ├─ Size limit: 50 MB
+   └─ MIME: image/jpeg, image/png, image/webp, image/gif
+
+   Bucket 2: product-videos
+   ├─ Public: ✅ YES
+   ├─ Size limit: 50 MB
+   └─ MIME: video/mp4, video/webm
+
+   Bucket 3: product-files
+   ├─ Public: ❌ NO (PRIVATE!)
+   ├─ Size limit: 500 MB
+   └─ MIME: application/zip, application/x-rar-compressed
+
+   Bucket 4: avatars
+   ├─ Public: ✅ YES
+   ├─ Size limit: 5 MB
+   └─ MIME: image/jpeg, image/png, image/webp
+
+================================================================================
+
+📌 STEP 3: STORAGE POLICIES (2 menit)
+────────────────────────────────────────────────────────────────────────────
+1. Klik: SQL Editor → New Query
+2. Copy semua isi file: storage_buckets_setup.sql
+3. Paste → RUN
+4. Done!
+
+================================================================================
+
+📌 STEP 4: TEST (2 menit)
+────────────────────────────────────────────────────────────────────────────
+1. Buka: index.html di browser
+2. Klik icon Person (header kanan atas)
+3. Klik "Register"
+4. Isi form:
+   - Name: Test User
+   - Email: test@example.com
+   - Password: test123456
+5. Klik "Create Account"
+6. Check email → verify
+7. Login dengan email & password tersebut
+8. Header berubah = SUCCESS! ✅
+
+================================================================================
+
+📌 FILES YANG DIBUAT:
+────────────────────────────────────────────────────────────────────────────
+✅ database_setup.sql           → SQL untuk create tables
+✅ storage_buckets_setup.sql    → SQL untuk storage policies
+✅ js/supabase-config.js        → JavaScript functions
+✅ index.html (modified)        → Added auth modals & integration
+✅ SETUP_LENGKAP.md            → Detailed guide
+✅ QUICK_SETUP.txt             → This file
+
+================================================================================
+
+📌 TROUBLESHOOTING:
+────────────────────────────────────────────────────────────────────────────
+Problem: "relation profiles already exists"
+Fix: Tables sudah dibuat, skip step 1
+
+Problem: "EmbropAuth is not defined"
+Fix: Check file js/supabase-config.js ada dan script tag di index.html benar
+
+Problem: Modal tidak muncul
+Fix: Clear cache (Ctrl+Shift+Delete) dan reload (Ctrl+F5)
+
+Problem: Email verification tidak datang
+Fix: Check spam folder atau manual confirm di Supabase dashboard
+
+================================================================================
+
+📌 VERIFY SUCCESS:
+────────────────────────────────────────────────────────────────────────────
+Open Browser Console (F12) dan paste:
+
+    EmbropAuth.getCurrentUser().then(u => console.log(u ? '✅ Logged in: ' + u.email : '❌ Not logged in'));
+
+Expected: "✅ Logged in: test@example.com"
+
+================================================================================
+
+📌 TOTAL TIME: ~15 menit
+📌 STATUS: Ready untuk build features! 🚀
+
+================================================================================

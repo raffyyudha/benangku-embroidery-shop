@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Language Detection Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .status { padding: 15px; margin: 20px 0; border-radius: 5px; font-weight: bold; }
+        .detected { background: #e3f2fd; color: #1976d2; }
+        .translated { background: #e8f5e8; color: #388e3c; }
+        .test-content { margin: 30px 0; padding: 20px; background: #fafafa; border-radius: 5px; }
+        .flag { font-size: 24px; margin-right: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Auto Language Detection System</h1>
+
+        <div id="status" class="status detected">
+            🔍 Detecting your location...
+        </div>
+
+        <div class="test-content">
+            <h2>🛒 E-commerce Content Test</h2>
+            <p><strong>Home</strong> | <strong>Shop</strong> | <strong>About</strong> | <strong>Contact</strong> | <strong>Cart</strong> | <strong>Account</strong></p>
+
+            <p><strong>Add to Cart</strong> | <strong>Buy Now</strong> | <strong>View Details</strong> | <strong>Price</strong> | <strong>Description</strong></p>
+
+            <p><strong>Search</strong> | <strong>Categories</strong> | <strong>Featured Products</strong> | <strong>Newsletter</strong></p>
+
+            <button>Add to Cart</button>
+            <button>Buy Now</button>
+            <button>Submit</button>
+            <button>Cancel</button>
+        </div>
+
+        <div class="test-content">
+            <h2>📝 Form Elements</h2>
+            <input type="text" placeholder="Search products..." style="padding: 10px; margin: 5px;" />
+            <input type="text" placeholder="Your Name" style="padding: 10px; margin: 5px;" />
+            <input type="email" placeholder="Your Email" style="padding: 10px; margin: 5px;" />
+        </div>
+
+        <div class="test-content">
+            <h2>🧭 Navigation</h2>
+            <nav style="background: #007bff; color: white; padding: 15px; border-radius: 5px;">
+                <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Home</a> |
+                <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Shop</a> |
+                <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">About</a> |
+                <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Contact</a> |
+                <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Cart</a> |
+                <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Account</a>
+            </nav>
+        </div>
+    </div>
+
+    <script>
+        // Auto-detect language based on IP/country
+        function detectCountryAndSetLanguage() {
+            console.log('🔍 Starting country detection...');
+
+            // Use multiple free services for better reliability
+            const services = [
+                'https://ipapi.co/json/',
+                'https://freegeoip.app/json/',
+                'https://api.country.is/'
+            ];
+
+            // Try each service until one works
+            function tryService(index) {
+                if (index >= services.length) {
+                    console.log('❌ Could not detect country, using default English');
+                    updateStatus('❌ Could not detect location - using English', 'error');
+                    return;
+                }
+
+                console.log(`📡 Trying service ${index + 1}: ${services[index]}`);
+
+                fetch(services[index], {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('📍 Raw API response:', data);
+
+                    let country = null;
+
+                    // Handle different API response formats
+                    if (data.country_code) {
+                        country = data.country_code.toLowerCase();
+                    } else if (data.country_code2) {
+                        country = data.country_code2.toLowerCase();
+                    } else if (data.country) {
+                        country = data.country.toLowerCase();
+                    } else if (data.code) {
+                        country = data.code.toLowerCase();
+                    }
+
+                    if (country) {
+                        console.log('✅ Detected country:', country);
+                        updateStatus(`✅ Detected: ${country.toUpperCase()}`, 'detected');
+                        setLanguageByCountry(country);
+                    } else {
+                        console.log('❓ No country code in response, trying next service');
+                        tryService(index + 1);
+                    }
+                })
+                .catch(error => {
+                    console.log(`❌ Service ${services[index]} failed:`, error.message);
+                    tryService(index + 1);
+                });
+            }
+
+            tryService(0);
+        }
+
+        function setLanguageByCountry(country) {
+            const countryLanguageMap = {
+                // German speaking countries
+                'de': 'de', 'at': 'de', 'ch': 'de', 'li': 'de', 'lu': 'de',
+                // French speaking countries
+                'fr': 'fr', 'be': 'fr', 'ca': 'fr', 'mc': 'fr',
+                // Add more as needed
+                'ch': 'fr', // Switzerland (French speaking regions)
+            };
+
+            const language = countryLanguageMap[country] || 'en';
+            console.log(`🌐 Setting language to: ${language} for country: ${country}`);
+
+            if (language !== 'en') {
+                translatePage(language);
+                updateStatus(`✅ Language set to ${getLanguageName(language)} for ${country.toUpperCase()}`, 'translated');
+            } else {
+                updateStatus('✅ Using English (default)', 'translated');
+            }
+        }
+
+        function translatePage(lang) {
+            console.log(`🔄 Translating to: ${lang}`);
+
+            const translations = {
+                'de': {
+                    'Home': 'STARTSEITE', 'Shop': 'SHOP', 'About': 'ÜBER UNS',
+                    'Contact': 'KONTAKT', 'Cart': 'WARENKORB', 'Account': 'KONTO',
+                    'Add to Cart': 'IN DEN WARENKORB', 'Buy Now': 'JETZT KAUFEN',
+                    'View Details': 'DETAILS ANZEIGEN', 'Price': 'PREIS',
+                    'Description': 'BESCHREIBUNG', 'Search': 'SUCHEN',
+                    'Categories': 'KATEGORIEN', 'Featured Products': 'EMPFOHLENE PRODUKTE',
+                    'Newsletter': 'NEWSLETTER', 'Your Name': 'IHR NAME',
+                    'Your Email': 'IHRE E-MAIL', 'Search products...': 'PRODUKTE SUCHEN...',
+                    'Submit': 'ABSENDEN', 'Cancel': 'ABBRECHEN'
+                },
+                'fr': {
+                    'Home': 'ACCUEIL', 'Shop': 'BOUTIQUE', 'About': 'À PROPOS',
+                    'Contact': 'CONTACT', 'Cart': 'PANIER', 'Account': 'COMPTE',
+                    'Add to Cart': 'AJOUTER AU PANIER', 'Buy Now': 'ACHETER MAINTENANT',
+                    'View Details': 'VOIR LES DÉTAILS', 'Price': 'PRIX',
+                    'Description': 'DESCRIPTION', 'Search': 'RECHERCHER',
+                    'Categories': 'CATÉGORIES', 'Featured Products': 'PRODUITS EN VEDETTE',
+                    'Newsletter': 'NEWSLETTER', 'Your Name': 'VOTRE NOM',
+                    'Your Email': 'VOTRE E-MAIL', 'Search products...': 'RECHERCHER DES PRODUITS...',
+                    'Submit': 'SOUMETTRE', 'Cancel': 'ANNULER'
+                }
+            };
+
+            const langDict = translations[lang] || {};
+            let changes = 0;
+
+            function replaceText(node) {
+                if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+                    let originalText = node.textContent;
+                    let newText = originalText;
+
+                    for (const [english, translated] of Object.entries(langDict)) {
+                        const regex = new RegExp(english.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+                        if (regex.test(newText)) {
+                            newText = newText.replace(regex, translated);
+                            if (newText !== originalText) {
+                                changes++;
+                                console.log(`🔄 "${english}" → "${translated}"`);
+                            }
+                        }
+                    }
+
+                    if (newText !== originalText) {
+                        node.textContent = newText;
+                    }
+                } else if (node.nodeType === Node.ELEMENT_NODE) {
+                    ['placeholder', 'title', 'alt'].forEach(attr => {
+                        if (node.hasAttribute(attr)) {
+                            const value = node.getAttribute(attr);
+                            if (langDict[value]) {
+                                node.setAttribute(attr, langDict[value]);
+                                changes++;
+                            }
+                        }
+                    });
+                    Array.from(node.childNodes).forEach(replaceText);
+                }
+            }
+
+            replaceText(document.body);
+            console.log(`✅ Translation complete! ${changes} changes made`);
+        }
+
+        function updateStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        function getLanguageName(code) {
+            const names = { 'de': 'Deutsch', 'fr': 'Français', 'en': 'English' };
+            return names[code] || code;
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Page loaded, starting detection in 1 second...');
+            setTimeout(detectCountryAndSetLanguage, 1000);
+        });
+    </script>
+</body>
+</html>

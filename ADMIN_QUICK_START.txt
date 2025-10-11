@@ -1,0 +1,177 @@
+================================================================================
+              EMBROPRIME ADMIN DASHBOARD - QUICK START
+================================================================================
+
+📌 LANGKAH SINGKAT:
+────────────────────────────────────────────────────────────────────────────
+
+1. SETUP DATABASE (Jika belum)
+   ├─ Buka: https://supabase.com/dashboard/project/rpedarpzosdpjtmcailf
+   ├─ SQL Editor → New Query
+   ├─ Copy file: database_setup.sql
+   └─ RUN
+
+2. REGISTER AKUN ADMIN
+   ├─ Buka: index.html
+   ├─ Register dengan email: raffyyudha18@gmail.com
+   ├─ Password: [password pilihan Anda]
+   ├─ Verify email
+   └─ Login
+
+3. SET SEBAGAI ADMIN
+   ├─ Supabase → SQL Editor
+   ├─ Copy file: set_admin.sql
+   ├─ RUN
+   └─ Verify: is_admin = true
+
+4. AKSES ADMIN DASHBOARD
+   ├─ Buka: admin/dashboard.html
+   ├─ Auto-login (jika sudah login di step 2)
+   └─ Dashboard loaded! ✅
+
+================================================================================
+
+📊 FITUR YANG SUDAH READY:
+────────────────────────────────────────────────────────────────────────────
+
+✅ DASHBOARD (admin/dashboard.html)
+   ├─ Total Revenue, Orders, Products, Customers
+   ├─ Recent Orders (5 terbaru)
+   ├─ Top Products (berdasarkan downloads)
+   └─ Modern sidebar navigation
+
+✅ PRODUCTS MANAGEMENT (admin/products.html)
+   ├─ List semua products dengan thumbnail
+   ├─ Add product dengan upload files
+   ├─ Upload multiple images (max 10)
+   ├─ Upload video preview (optional)
+   ├─ Upload digital file RAR/ZIP (max 500MB)
+   ├─ Edit & delete products
+   ├─ Search & filter
+   └─ Status management (draft/published/archived)
+
+================================================================================
+
+🎯 CARA ADD PRODUCT:
+────────────────────────────────────────────────────────────────────────────
+
+1. Buka: admin/products.html
+2. Klik: "Add New Product" button
+3. Isi form:
+   ├─ Title: [Nama produk] (max 140 chars)
+   ├─ Description: [Deskripsi lengkap]
+   ├─ Category: [Pilih kategori]
+   ├─ Price: [Harga USD]
+   ├─ Discount: [Harga diskon - optional]
+   ├─ Status: Published / Draft / Archived
+   ├─ Tags: [comma separated, max 13]
+   ├─ Images: [Upload 1-10 gambar]
+   ├─ Video: [Upload video preview - optional]
+   └─ File: [Upload RAR/ZIP file]
+4. Klik: "Save Product"
+5. Done! ✅
+
+================================================================================
+
+🔒 KEAMANAN:
+────────────────────────────────────────────────────────────────────────────
+
+✅ Auto-check admin access pada setiap halaman
+✅ Non-admin akan di-redirect ke homepage
+✅ Alert "Access denied" jika bukan admin
+✅ Row Level Security (RLS) di database
+✅ File upload ke Supabase Storage (secure)
+
+================================================================================
+
+📁 FILE PENTING:
+────────────────────────────────────────────────────────────────────────────
+
+✅ database_setup.sql           → Create database tables
+✅ storage_buckets_setup.sql    → Setup storage & policies
+✅ set_admin.sql                → Set user as admin
+✅ admin/dashboard.html         → Admin dashboard
+✅ admin/products.html          → Products management
+✅ ADMIN_SETUP.md              → Full documentation
+✅ ADMIN_QUICK_START.txt       → This file
+
+================================================================================
+
+🧪 TEST ADMIN:
+────────────────────────────────────────────────────────────────────────────
+
+TEST 1: Check Admin Access
+   ├─ Login: raffyyudha18@gmail.com
+   ├─ Buka: admin/dashboard.html
+   └─ Expected: Dashboard loads ✅
+
+TEST 2: Add Product
+   ├─ Products → Add New Product
+   ├─ Fill form → Save
+   └─ Expected: Product created ✅
+
+TEST 3: View Stats
+   ├─ Dashboard → Statistics cards
+   └─ Expected: Numbers displayed ✅
+
+================================================================================
+
+⚠️ TROUBLESHOOTING:
+────────────────────────────────────────────────────────────────────────────
+
+Problem: "Access denied" saat buka dashboard
+Fix: Run set_admin.sql di Supabase
+
+Problem: Product tidak ter-save
+Fix: Check browser console (F12) untuk error
+
+Problem: Upload file gagal
+Fix: Check storage buckets sudah dibuat & policies sudah dirun
+
+Problem: Stats showing 0
+Fix: Normal jika database kosong, add test data
+
+================================================================================
+
+🔥 ADMIN PAGES STATUS:
+────────────────────────────────────────────────────────────────────────────
+
+✅ dashboard.html        → COMPLETE (Stats, Recent Orders, Top Products)
+✅ products.html         → COMPLETE (List, Add, Edit, Delete, Upload)
+⏳ orders.html          → TODO (View, Filter, Update Status)
+⏳ customers.html       → TODO (List, Details, Purchase History)
+⏳ categories.html      → TODO (Manage Categories)
+⏳ coupons.html         → TODO (Create, Manage Coupons)
+⏳ reviews.html         → TODO (Moderate Reviews)
+⏳ analytics.html       → TODO (Sales Charts, Reports)
+⏳ settings.html        → TODO (Site Settings)
+
+================================================================================
+
+📞 QUICK COMMANDS:
+────────────────────────────────────────────────────────────────────────────
+
+Set Admin:
+   UPDATE profiles SET is_admin = true 
+   WHERE email = 'raffyyudha18@gmail.com';
+
+Check Admin:
+   SELECT email, is_admin FROM profiles 
+   WHERE email = 'raffyyudha18@gmail.com';
+
+Check Stats:
+   SELECT 
+     (SELECT COUNT(*) FROM products) as products,
+     (SELECT COUNT(*) FROM orders) as orders,
+     (SELECT SUM(total_amount) FROM orders WHERE status = 'paid') as revenue;
+
+================================================================================
+
+✅ READY TO USE!
+
+Admin Dashboard: admin/dashboard.html
+Your Email: raffyyudha18@gmail.com
+
+Follow steps 1-4 above to get started! 🚀
+
+================================================================================

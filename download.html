@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>Download - Embroprime</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/plugins.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <style>
+        body {
+            background: #1a1a1a;
+            color: #fff;
+            font-family: 'Karla', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        
+        .download-container {
+            max-width: 600px;
+            padding: 40px;
+            background: #242424;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .download-icon {
+            width: 80px;
+            height: 80px;
+            background: #be9a45;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+        }
+        
+        .download-icon i {
+            font-size: 40px;
+            color: #000;
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .product-name {
+            color: #be9a45;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .download-info {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 30px 0;
+            text-align: left;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #333;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            color: #999;
+        }
+        
+        .info-value {
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #be9a45, #d4af37);
+            color: #000;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s;
+            margin: 20px 0;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(190, 154, 69, 0.4);
+        }
+        
+        .download-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .warning-box {
+            background: rgba(231, 76, 60, 0.1);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #e74c3c;
+        }
+        
+        .success-box {
+            background: rgba(46, 204, 113, 0.1);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #2ecc71;
+        }
+        
+        .loading {
+            padding: 40px;
+        }
+        
+        .error-icon {
+            width: 80px;
+            height: 80px;
+            background: #e74c3c;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+        }
+        
+        .error-icon i {
+            font-size: 40px;
+            color: #fff;
+        }
+    </style>
+    <link rel="stylesheet" href="css/watermark.css">
+    <link rel="stylesheet" href="css/global-styles.css">
+</head>
+<body>
+    <div class="download-container" id="downloadContent">
+        <div class="loading">
+            <i class="fas fa-spinner fa-spin" style="font-size: 48px; color: #be9a45;"></i>
+            <p style="margin-top: 20px; color: #999;">Verifying download link...</p>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/supabase-config.js"></script>
+    <script src="./js/paypal-config.js"></script>
+    
+    <script>
+        let downloadData = null;
+        
+        async function verifyAndLoadDownload() {
+            try {
+                // Get token from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const token = urlParams.get('token');
+                
+                if (!token) {
+                    showError('Invalid download link', 'No token provided');
+                    return;
+                }
+                
+                // Verify download link
+                const verification = await verifyDownloadLink(token);
+                
+                if (!verification.valid) {
+                    showError('Download Link Invalid', verification.reason);
+                    return;
+                }
+                
+                downloadData = verification.data;
+                
+                // Show download page
+                showDownloadPage();
+                
+            } catch (error) {
+                console.error('Error verifying download:', error);
+                showError('Error', 'Failed to verify download link');
+            }
+        }
+        
+        function showDownloadPage() {
+            const product = downloadData.products;
+            const file = product.product_files[0];
+            const fileSize = (file.file_size / 1024 / 1024).toFixed(2);
+            const expiresAt = new Date(downloadData.expires_at);
+            // Support both schemas: (max_downloads, download_count) OR (downloads_remaining)
+            let remainingText = 'Ready';
+            let remainingCount = 1;
+            if (downloadData.max_downloads != null && downloadData.download_count != null) {
+                const rem = Math.max(0, Number(downloadData.max_downloads) - Number(downloadData.download_count));
+                remainingText = `${rem} / ${downloadData.max_downloads}`;
+                remainingCount = rem;
+            } else if (downloadData.downloads_remaining != null) {
+                const rem = Math.max(0, Number(downloadData.downloads_remaining));
+                remainingText = `${rem} remaining`;
+                remainingCount = rem;
+            }
+            
+            const html = `
+                <div class="download-icon">
+                    <i class="fas fa-download"></i>
+                </div>
+                
+                <h1>Your Download is Ready</h1>
+                <div class="product-name">${product.title}</div>
+                
+                <div class="download-info">
+                    <div class="info-row">
+                        <span class="info-label">File Name</span>
+                        <span class="info-value">${file.file_name}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">File Size</span>
+                        <span class="info-value">${fileSize} MB</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Downloads Remaining</span>
+                        <span class="info-value">${remainingText}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Link Expires</span>
+                        <span class="info-value">${expiresAt.toLocaleDateString()} ${expiresAt.toLocaleTimeString()}</span>
+                    </div>
+                </div>
+                
+                <button class="download-btn" onclick="startDownload()">
+                    <i class="fas fa-download"></i>
+                    Download Now
+                </button>
+                
+                <div style="color: #999; font-size: 14px; margin-top: 20px;">
+                    <i class="fas fa-info-circle"></i>
+                    Click the button above to start downloading your file
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <a href="my-orders.html" style="color: #be9a45; text-decoration: none;">
+                        ← Back to My Orders
+                    </a>
+                </div>
+            `;
+            
+            document.getElementById('downloadContent').innerHTML = html;
+        }
+        
+        async function startDownload() {
+            try {
+                const btn = document.querySelector('.download-btn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing download...';
+                
+                // Increment download count first (enforces limit server-side too)
+                await incrementDownloadCount(downloadData.id);
+                
+                // Resolve file
+                const file = downloadData.products.product_files[0];
+                let finalUrl = file.file_url;
+                
+                // Try signed URL from Supabase Storage (bucket: product-files)
+                try {
+                    if (file.file_path) {
+                        const { data: signed } = await supabase
+                            .storage
+                            .from('product-files')
+                            .createSignedUrl(file.file_path, 60);
+                        if (signed?.signedUrl) finalUrl = signed.signedUrl;
+                    } else if (typeof finalUrl === 'string' && finalUrl.includes('/storage/v1/object/')) {
+                        const m = finalUrl.match(/\/storage\/v1\/object\/(?:public|sign)\/([^/]+)\/(.*)$/);
+                        if (m && m[1] && m[2]) {
+                            const bucket = m[1];
+                            const path = m[2];
+                            const { data: signed2 } = await supabase
+                                .storage
+                                .from(bucket)
+                                .createSignedUrl(path, 60);
+                            if (signed2?.signedUrl) finalUrl = signed2.signedUrl;
+                        }
+                    }
+                } catch (signErr) {
+                    console.warn('Signed URL generation failed, using direct URL.', signErr);
+                }
+                
+                // Trigger browser download
+                const link = document.createElement('a');
+                link.href = finalUrl;
+                link.download = file.file_name || '';
+                link.target = '_blank';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                // Show success message
+                btn.innerHTML = '<i class="fas fa-check"></i> Download Started!';
+                btn.style.background = '#27ae60';
+                
+                // Update remaining (UI only) for both schemas
+                let rem = null;
+                if (downloadData.max_downloads != null && downloadData.download_count != null) {
+                    downloadData.download_count = Number(downloadData.download_count||0) + 1;
+                    rem = Math.max(0, Number(downloadData.max_downloads) - Number(downloadData.download_count));
+                } else if (downloadData.downloads_remaining != null) {
+                    downloadData.downloads_remaining = Math.max(0, Number(downloadData.downloads_remaining||0) - 1);
+                    rem = Number(downloadData.downloads_remaining);
+                }
+
+                if (rem == null || rem > 0) {
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fas fa-download"></i> Download Again';
+                        btn.style.background = 'linear-gradient(135deg, #be9a45, #d4af37)';
+                    }, 3000);
+                } else {
+                    const warningHtml = `
+                        <div class="warning-box">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>Download limit reached.</strong> You have used all available downloads for this file.
+                        </div>
+                    `;
+                    document.querySelector('.download-btn').insertAdjacentHTML('afterend', warningHtml);
+                }
+            } catch (error) {
+                console.error('Error starting download:', error);
+                alert('Error starting download. Please try again or contact support.');
+                
+                const btn = document.querySelector('.download-btn');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-download"></i> Download Now';
+            }
+        }
+        
+        function showError(title, message) {
+            const html = `
+                <div class="error-icon">
+                    <i class="fas fa-times"></i>
+                </div>
+                
+                <h1>${title}</h1>
+                <p style="color: #999; margin-bottom: 30px;">${message}</p>
+                
+                <div class="warning-box">
+                    <strong>Common reasons:</strong><br>
+                    • Link has expired (48 hours)<br>
+                    • Download limit reached (3 downloads)<br>
+                    • Order not paid<br>
+                    • Invalid or tampered link
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <a href="my-orders.html" style="background: #be9a45; color: #000; padding: 12px 30px; border-radius: 6px; text-decoration: none; font-weight: 600;">
+                        View My Orders
+                    </a>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <a href="index.html" style="color: #999; text-decoration: none; font-size: 14px;">
+                        ← Back to Home
+                    </a>
+                </div>
+            `;
+            
+            document.getElementById('downloadContent').innerHTML = html;
+        }
+        
+        // Initialize on page load
+        verifyAndLoadDownload();
+    </script>
+</body>
+</html>

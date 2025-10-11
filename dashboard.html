@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Account - Devita</title>
+  <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <style>
+    body { background:#0f0f0f; color:#eaeaea; font-family: Karla, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+    .container-acc { max-width:1100px; margin:40px auto; padding:0 16px; }
+    .acc-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+    .left-ui { display:flex; align-items:center; gap:10px; }
+    .acc-title { font-weight:800; font-size:26px; }
+    .acc-card { background:#141414; border:1px solid #2a2a2a; border-radius:12px; padding:18px; margin-bottom:16px; }
+    .tabs { display:flex; gap:10px; margin:14px 0 18px; flex-wrap:wrap; }
+    .tab-btn { background:#141414; border:1px solid #2a2a2a; color:#ddd; padding:10px 14px; border-radius:20px; font-weight:700; cursor:pointer; }
+    .tab-btn.active { border-color:#d4af37; color:#fff; }
+    .home-btn { background:#141414; border:1px solid #2a2a2a; color:#ddd; padding:8px 12px; border-radius:8px; font-weight:700; }
+    .home-btn:hover { color:#fff; border-color:#d4af37; text-decoration:none; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:14px; }
+    .order { border:1px dashed #444; padding:12px; border-radius:10px; }
+    .order h5 { font-weight:800; font-size:14px; margin:0 0 8px; color:#fff; }
+    .order .small { color:#aaa; font-size:12px; }
+    .mini { display:flex; gap:10px; align-items:center; }
+    .mini img { width:60px; height:60px; object-fit:cover; border-radius:8px; background:#0f0f0f; border:1px solid #2a2a2a; }
+    .mini .t { font-weight:700; color:#fff; font-size:13px; line-height:1.35; }
+    .mini .p { color:#9aa; font-size:12px; }
+    .muted { color:#9aa; }
+    a { color:#d4af37; text-decoration:none; }
+    a:hover { text-decoration:underline; }
+  </style>
+    <link rel="stylesheet" href="css/watermark.css">
+    <link rel="stylesheet" href="css/global-styles.css">
+</head>
+<body>
+  <div class="container-acc">
+    <div class="acc-header">
+      <div class="left-ui">
+        <a href="index.html" class="home-btn">Home</a>
+        <div class="acc-title">My Account</div>
+      </div>
+      <div id="userEmail" class="muted"></div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="purchases">Purchases</button>
+      <button class="tab-btn" data-tab="wishlist">Wishlist</button>
+    </div>
+
+    <div id="tab-purchases" class="acc-card">
+      <div id="purchasesList">Loading purchases...</div>
+    </div>
+    <div id="tab-wishlist" class="acc-card" style="display:none;">
+      <div id="wishlistGrid" class="grid">Loading wishlist...</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/vendor/jquery-1.12.4.min.js"></script>
+  <script src="./js/supabase-config.js"></script>
+  <script src="./js/account-dashboard.js"></script>
+</body>
+</html>

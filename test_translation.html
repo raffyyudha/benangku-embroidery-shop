@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Translation System</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; }
+        select { padding: 8px; font-size: 16px; margin: 10px 0; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        .notification { position: fixed; top: 20px; right: 20px; background: #4CAF50; color: white; padding: 15px; border-radius: 5px; display: none; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Translation System</h1>
+    
+    <div>
+        <label for="langSelect">Choose Language:</label>
+        <select id="langSelect" onchange="changeLanguage(this.value)">
+            <option value="en">🇺🇸 English</option>
+            <option value="de">🇩🇪 Deutsch</option>
+            <option value="fr">🇫🇷 Français</option>
+        </select>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Elements</h2>
+        <p>Home | Shop | About | Contact | Cart | Account</p>
+        <p>Add to Cart | Buy Now | View Details | Price | Description</p>
+        <p>Search products... | All Categories | Featured Products</p>
+        <button>Add to Cart</button>
+        <button>Buy Now</button>
+        <button>View Details</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Navigation Test</h2>
+        <nav>
+            <a href="#">Home</a> |
+            <a href="#">Shop</a> |
+            <a href="#">About</a> |
+            <a href="#">Contact</a> |
+            <a href="#">Cart</a> |
+            <a href="#">Account</a>
+        </nav>
+    </div>
+
+    <div class="test-section">
+        <h2>Form Elements</h2>
+        <input type="text" placeholder="Search products..." />
+        <input type="text" placeholder="Your Name" />
+        <input type="email" placeholder="Your Email" />
+        <textarea placeholder="Your Review"></textarea>
+        <br>
+        <button>Submit</button>
+        <button>Cancel</button>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script>
+        function changeLanguage(lang) {
+            localStorage.setItem('selectedLanguage', lang);
+            translatePageDirect(lang);
+            showNotification(lang);
+        }
+
+        function translatePageDirect(lang) {
+            const translations = {
+                'de': {
+                    'Home': 'Startseite', 'Shop': 'Shop', 'About': 'Über uns', 'Contact': 'Kontakt',
+                    'Cart': 'Warenkorb', 'Account': 'Konto', 'Add to Cart': 'In den Warenkorb',
+                    'Buy Now': 'Jetzt kaufen', 'View Details': 'Details anzeigen', 'Price': 'Preis',
+                    'Description': 'Beschreibung', 'Search products...': 'Produkte suchen...',
+                    'All Categories': 'Alle Kategorien', 'Featured Products': 'Empfohlene Produkte',
+                    'Your Name': 'Ihr Name', 'Your Email': 'Ihre E-Mail', 'Your Review': 'Ihre Bewertung',
+                    'Submit': 'Absenden', 'Cancel': 'Abbrechen'
+                },
+                'fr': {
+                    'Home': 'Accueil', 'Shop': 'Boutique', 'About': 'À propos', 'Contact': 'Contact',
+                    'Cart': 'Panier', 'Account': 'Compte', 'Add to Cart': 'Ajouter au panier',
+                    'Buy Now': 'Acheter maintenant', 'View Details': 'Voir les détails', 'Price': 'Prix',
+                    'Description': 'Description', 'Search products...': 'Rechercher des produits...',
+                    'All Categories': 'Toutes les catégories', 'Featured Products': 'Produits en vedette',
+                    'Your Name': 'Votre nom', 'Your Email': 'Votre e-mail', 'Your Review': 'Votre avis',
+                    'Submit': 'Soumettre', 'Cancel': 'Annuler'
+                }
+            };
+
+            const langDict = translations[lang] || {};
+
+            function replaceTextInNode(node) {
+                if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+                    let text = node.textContent;
+                    let changed = false;
+
+                    for (const [english, translated] of Object.entries(langDict)) {
+                        const regex = new RegExp(`\\b${english}\\b`, 'gi');
+                        if (regex.test(text)) {
+                            text = text.replace(regex, translated);
+                            changed = true;
+                        }
+                    }
+
+                    if (changed) {
+                        node.textContent = text;
+                    }
+                } else if (node.nodeType === Node.ELEMENT_NODE) {
+                    ['placeholder', 'title', 'alt'].forEach(attr => {
+                        if (node.hasAttribute(attr)) {
+                            const attrValue = node.getAttribute(attr);
+                            if (langDict[attrValue]) {
+                                node.setAttribute(attr, langDict[attrValue]);
+                            }
+                        }
+                    });
+
+                    Array.from(node.childNodes).forEach(replaceTextInNode);
+                }
+            }
+
+            replaceTextInNode(document.body);
+            document.body.classList.add('translated-' + lang);
+        }
+
+        function showNotification(lang) {
+            const langNames = { 'en': 'English', 'de': 'Deutsch', 'fr': 'Français' };
+            const notification = document.getElementById('notification');
+            notification.textContent = `Language changed to ${langNames[lang]}`;
+            notification.style.display = 'block';
+
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Load saved language
+        window.addEventListener('load', () => {
+            const savedLang = localStorage.getItem('selectedLanguage');
+            if (savedLang && savedLang !== 'en') {
+                document.getElementById('langSelect').value = savedLang;
+                translatePageDirect(savedLang);
+            }
+        });
+    </script>
+</body>
+</html>

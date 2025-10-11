@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customers - Admin</title>
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; background: #f5f6fa; }
+    .sidebar { position: fixed; top:0; left:0; height:100vh; width:260px; background: linear-gradient(135deg, #2c3e50, #34495e); color:#fff; overflow-y:auto; }
+    .sidebar-header { padding:25px 20px; background: rgba(0,0,0,0.2); border-bottom:1px solid rgba(255,255,255,0.1); }
+    .sidebar-header h3 { margin:0; font-size:20px; font-weight:700; color:#d4af37; }
+    .sidebar-menu { list-style:none; padding:20px 0; margin:0; }
+    .sidebar-menu a { display:flex; align-items:center; padding:15px 20px; color:rgba(255,255,255,0.85); text-decoration:none; border-left:3px solid transparent; }
+    .sidebar-menu a i { width:25px; margin-right:12px; text-align:center; }
+    .sidebar-menu a:hover, .sidebar-menu a.active { background: rgba(255,255,255,0.1); color:#fff; border-left-color:#d4af37; }
+    .main-content { margin-left:260px; padding:30px; }
+    .top-bar { background:#fff; padding:20px 30px; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,0.08); margin-bottom:30px; display:flex; justify-content:space-between; align-items:center; }
+    .content-card { background:#fff; padding:25px; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+    .table-custom th { background:#f5f6fa; border:none; font-size:13px; text-transform:uppercase; letter-spacing:0.5px; }
+    .btn-primary-custom { background: linear-gradient(135deg, #a8741a, #d4af37); color:#fff; border:none; padding:10px 16px; border-radius:6px; font-weight:600; }
+  </style>
+    <link rel="stylesheet" href="../css/watermark.css">
+    <link rel="stylesheet" href="../css/global-styles.css">
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h3><i class="fas fa-crown"></i> EMBROPRIME</h3>
+      <p>Admin Dashboard</p>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
+      <li><a href="products.html"><i class="fas fa-box"></i> Products</a></li>
+      <li><a href="orders.html"><i class="fas fa-shopping-cart"></i> Orders</a></li>
+      <li><a href="blogs.html"><i class="fas fa-blog"></i> Blogs</a></li>
+      <li><a href="customers.html" class="active"><i class="fas fa-users"></i> Customers</a></li>
+      <li><a href="categories.html"><i class="fas fa-tags"></i> Categories</a></li>
+      <li><a href="coupons.html"><i class="fas fa-ticket-alt"></i> Coupons</a></li>
+      <li><a href="reviews.html"><i class="fas fa-star"></i> Reviews</a></li>
+      <li><a href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+      <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+      <li><a href="../index.html"><i class="fas fa-arrow-left"></i> Back to Site</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <div class="top-bar">
+      <h1><i class="fas fa-users"></i> Customers</h1>
+      <div>
+        <input id="searchInput" class="form-control" placeholder="Search email or name" style="width:260px; display:inline-block; margin-right:10px;" />
+        <button class="btn-primary-custom" onclick="loadCustomers()"><i class="fas fa-sync"></i> Refresh</button>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <div id="customersList">
+        <div style="text-align:center; padding:40px; color:#7f8c8d;">
+          <i class="fas fa-spinner fa-spin" style="font-size:28px;"></i>
+          <div style="margin-top:10px;">Loading customers...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/supabase-config.js"></script>
+  <script>
+    let allCustomers = [];
+
+    async function checkAdmin() {
+      const user = await EmbropAuth.getCurrentUser();
+      if (!user) { window.location.href = '../index.html'; return false; }
+      const { data: profile } = await supabase.from('profiles').select('is_admin, full_name, email').eq('id', user.id).single();
+      if (!profile || !profile.is_admin) { alert('Access denied. Admin only!'); window.location.href = '../index.html'; return false; }
+      return true;
+    }
+
+    async function loadCustomers() {
+      try {
+        // 1) Load profiles including is_admin
+        const { data: profiles, error } = await supabase
+          .from('profiles')
+          .select('id, email, full_name, created_at, is_admin')
+          .order('created_at', { ascending: false })
+          .limit(500);
+        if (error) throw error;
+
+        const rows = Array.isArray(profiles) ? profiles : [];
+        const ids = rows.map(r => r.id);
+
+        // 2) Load active membership access for these users (expires_at is null OR > now)
+        let membersSet = new Set();
+        if (ids.length) {
+          const nowIso = new Date().toISOString();
+          try {
+            const { data: mta } = await supabase
+              .from('member_tier_access')
+              .select('user_id, expires_at')
+              .in('user_id', ids)
+              .or(`expires_at.is.null,expires_at.gt.${nowIso}`);
+            if (Array.isArray(mta)) {
+              membersSet = new Set(mta.map(r => r.user_id));
+            }
+          } catch (_) { /* if memberships table not present or blocked by RLS, fall back */ }
+        }
+
+        // 3) Compute role
+        allCustomers = rows.map(r => ({
+          ...r,
+          role: r.is_admin ? 'Admin' : (membersSet.has(r.id) ? 'Member Exclusive' : 'Customer')
+        }));
+
+        renderCustomers(allCustomers);
+      } catch (e) {
+        console.error('Load customers error:', e);
+        document.getElementById('customersList').innerHTML = '<p style="color:#e74c3c;">Error loading customers</p>';
+      }
+    }
+
+    function renderCustomers(rows) {
+      if (!rows.length) {
+        document.getElementById('customersList').innerHTML = '<p style="text-align:center; color:#7f8c8d; padding:30px;">No customers</p>';
+        return;
+      }
+      const html = [`
+        <div class="table-responsive">
+        <table class="table table-custom">
+          <thead><tr>
+            <th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th>
+          </tr></thead>
+          <tbody>
+      `,
+      ...rows.map((r,i)=>`
+        <tr>
+          <td>${i+1}</td>
+          <td>${(r.full_name||'-')}</td>
+          <td>${r.email||'-'}</td>
+          <td>${r.role||'Customer'}</td>
+          <td>${r.created_at ? new Date(r.created_at).toLocaleString() : '-'}</td>
+        </tr>`),
+      `</tbody></table></div>`].join('');
+      document.getElementById('customersList').innerHTML = html;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', () => {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = allCustomers.filter(c =>
+        (c.email||'').toLowerCase().includes(q) || (c.full_name||'').toLowerCase().includes(q)
+      );
+      renderCustomers(filtered);
+    });
+
+    (async function init(){ if (await checkAdmin()) { loadCustomers(); } })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="description" content="">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="shortcut icon" type="image/png" href="cdn/shop/files/logo1.png">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    
+    <style>
+        body {
+            background: #1a1a1a;
+            color: #fff;
+            font-family: 'Karla', sans-serif;
+        }
+        
+        .product-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+        
+        .back-link {
+            color: #999;
+            text-decoration: none;
+            margin-bottom: 30px;
+            display: inline-block;
+        }
+        
+        .back-link:hover {
+            color: #be9a45;
+        }
+        
+        .product-row {
+            display: flex;
+            gap: 50px;
+            align-items: flex-start;
+        }
+        
+        .product-images {
+            flex: 1;
+        }
+        
+        .main-image {
+            width: 100%;
+            max-width: 600px;
+            height: 600px;
+            object-fit: contain;
+            background: #242424;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .thumbnails {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+        
+        .thumbnail:hover,
+        .thumbnail.active {
+            border-color: #be9a45;
+        }
+        
+        .product-info {
+            flex: 1;
+            padding-left: 20px;
+        }
+        
+        .product-title {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        
+        .product-price {
+            font-size: 28px;
+            color: #be9a45;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .old-price {
+            text-decoration: line-through;
+            color: #666;
+            font-size: 20px;
+            margin-left: 15px;
+        }
+        
+        .availability {
+            color: #27ae60;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .product-description {
+            color: #bbb;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        
+        .product-meta {
+            margin-bottom: 25px;
+        }
+        
+        .meta-item {
+            display: block;
+            margin-bottom: 8px;
+            color: #999;
+        }
+        
+        .meta-label {
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        .product-tags {
+            margin-bottom: 30px;
+        }
+        
+        .tag {
+            display: inline-block;
+            background: rgba(190, 154, 69, 0.1);
+            color: #be9a45;
+            padding: 5px 15px;
+            border-radius: 15px;
+            margin: 3px 5px 3px 0;
+            font-size: 12px;
+            border: 1px solid rgba(190, 154, 69, 0.3);
+        }
+        
+        .cart-section {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .quantity-input {
+            width: 60px;
+            padding: 10px;
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 4px;
+        }
+        
+        .add-to-cart-btn {
+            background: linear-gradient(135deg, #be9a45 0%, #d4af37 100%);
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .add-to-cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(190, 154, 69, 0.3);
+        }
+        
+        .sale-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: #e74c3c;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .product-row {
+                flex-direction: column;
+                gap: 30px;
+            }
+            
+            .product-info {
+                padding-left: 0;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="css/watermark.css">
+    <link rel="stylesheet" href="css/global-styles.css">
+</head>
+<body>
+    <div class="product-container">
+        <a href="index.html" class="back-link">
+            ← Back to Shop
+        </a>
+        
+        <div id="product-content">
+            <!-- Loading state -->
+            <div style="text-align: center; padding: 100px 20px;">
+                <div style="font-size: 48px; color: #be9a45;">⏳</div>
+                <p style="margin-top: 20px; color: #999;">Loading product...</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- JS -->
+    <script src="assets/js/vendor/jquery-1.12.4.min.js"></script>
+    <script src="assets/js/vendor/bootstrap.min.js"></script>
+    <script src="assets/js/plugins.js"></script>
+    <script src="assets/js/main.js"></script>
+    
+    <!-- Supabase Config -->
+    <script src="./js/supabase-config.js"></script>
+    
+    <script>
+        // Get slug from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const productSlug = urlParams.get('slug');
+        
+        console.log('Product slug:', productSlug);
+        
+        if (!productSlug) {
+            document.getElementById('product-content').innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 48px;"></i>
+                    <h2>Product not found</h2>
+                    <p>No product slug provided in URL</p>
+                    <a href="index.html" class="btn-add-cart" style="margin-top: 20px; display: inline-block; text-decoration: none;">
+                        Back to Shop
+                    </a>
+                </div>
+            `;
+        } else {
+            loadProductDetail();
+        }
+        
+        async function loadProductDetail() {
+            try {
+                console.log('Loading product:', productSlug);
+                
+                // Fetch product data
+                const { data: product, error } = await supabase
+                    .from('products')
+                    .select(`
+                        *,
+                        categories (name),
+                        product_images (image_url, is_thumbnail, position),
+                        product_videos (video_url),
+                        product_files (file_name, file_size, file_url)
+                    `)
+                    .eq('slug', productSlug)
+                    .single();
+                
+                if (error) throw error;
+                
+                if (!product) {
+                    throw new Error('Product not found');
+                }
+                
+                console.log('Product loaded:', product);
+                
+                // Sort images by position
+                const images = product.product_images?.sort((a, b) => a.position - b.position) || [];
+                const mainImage = images.find(img => img.is_thumbnail) || images[0];
+                
+                // Calculate discount
+                const hasDiscount = product.discount_price && product.discount_price < product.price;
+                const displayPrice = product.discount_price || product.price;
+                const discountPercent = hasDiscount ? Math.round(((product.price - product.discount_price) / product.price) * 100) : 0;
+                
+                // Generate HTML with proper styling
+                let html = `
+                    <div class="product-row">
+                        <div class="product-images">
+                            <div style="position: relative;">
+                                ${hasDiscount ? `<div class="sale-badge">Sale -${discountPercent}%</div>` : ''}
+                                <img src="${mainImage?.image_url || 'https://via.placeholder.com/600x600?text=No+Image'}" 
+                                     alt="${product.title}" 
+                                     id="mainImage"
+                                     class="main-image">
+                            </div>
+                            
+                            ${images.length > 1 ? `
+                                <div class="thumbnails">
+                                    ${images.map((img, index) => `
+                                        <img src="${img.image_url}" 
+                                             alt="Thumbnail ${index + 1}"
+                                             class="thumbnail ${index === 0 ? 'active' : ''}"
+                                             onclick="changeMainImage('${img.image_url}', this)">
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                        
+                        <div class="product-info">
+                            <h1 class="product-title">${product.title}</h1>
+                            
+                            <div class="product-price">
+                                $${parseFloat(displayPrice).toFixed(2)}
+                                ${hasDiscount ? `<span class="old-price">$${parseFloat(product.price).toFixed(2)}</span>` : ''}
+                            </div>
+                            
+                            <div class="availability">
+                                ✓ In Stock
+                            </div>
+                            
+                            <div class="product-description">
+                                ${product.description || 'No description available.'}
+                            </div>
+                            
+                            <div class="product-meta">
+                                <div class="meta-item">
+                                    <span class="meta-label">Category:</span> ${product.categories?.name || 'Digital Art'}
+                                </div>
+                                <div class="meta-item">
+                                    <span class="meta-label">SKU:</span> ${product.id.substring(0, 8).toUpperCase()}
+                                </div>
+                                ${product.product_files && product.product_files.length > 0 ? `
+                                    <div class="meta-item">
+                                        <span class="meta-label">File Size:</span> ${(product.product_files[0].file_size / 1024 / 1024).toFixed(2)} MB
+                                    </div>
+                                ` : ''}
+                            </div>
+                            
+                            ${product.tags && product.tags.length > 0 ? `
+                                <div class="product-tags">
+                                    ${product.tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}
+                                </div>
+                            ` : ''}
+                            
+                            <div class="cart-section">
+                                <label style="color: #fff; margin-right: 10px;">Qty:</label>
+                                <input type="number" value="1" min="1" class="quantity-input">
+                                <button class="add-to-cart-btn" onclick="addToCart()">
+                                    🛒 Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('product-content').innerHTML = html;
+                
+                // Set page title
+                document.title = `${product.title} - Embroprime`;
+                
+                // Store product data for cart
+                window.currentProduct = product;
+                
+            } catch (error) {
+                console.error('Error loading product:', error);
+                document.getElementById('product-content').innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 48px;"></i>
+                        <h2>Product not found</h2>
+                        <p>${error.message}</p>
+                        <a href="index.html" class="btn-add-cart" style="margin-top: 20px; display: inline-block; text-decoration: none;">
+                            Back to Shop
+                        </a>
+                    </div>
+                `;
+            }
+        }
+        
+        function changeMainImage(imageUrl, thumbnail) {
+            document.getElementById('mainImage').src = imageUrl;
+            
+            // Update active thumbnail
+            document.querySelectorAll('.thumbnail').forEach(thumb => {
+                thumb.classList.remove('active');
+            });
+            thumbnail.classList.add('active');
+        }
+        
+        function addToCart() {
+            if (!window.currentProduct) {
+                alert('Product data not loaded');
+                return;
+            }
+            
+            const product = window.currentProduct;
+            const thumbnail = product.product_images?.find(img => img.is_thumbnail)?.image_url || 
+                            product.product_images?.[0]?.image_url;
+            
+            EmbropCart.addToCart({
+                id: product.id,
+                title: product.title,
+                price: product.discount_price || product.price,
+                thumbnail: thumbnail,
+                quantity: 1
+            });
+            
+            alert('Product added to cart!');
+        }
+        
+        async function handleDownload() {
+            const user = await EmbropAuth.getCurrentUser();
+            
+            if (!user) {
+                alert('Please login to download files');
+                // Show login modal
+                $('#loginModal').modal('show');
+                return;
+            }
+            
+            // Check if user purchased this product
+            const { data: orders, error } = await supabase
+                .from('orders')
+                .select('*, order_items!inner(*)')
+                .eq('user_id', user.id)
+                .eq('status', 'paid')
+                .eq('order_items.product_id', window.currentProduct.id);
+            
+            if (error) {
+                console.error('Error checking purchase:', error);
+                alert('Error checking purchase status');
+                return;
+            }
+            
+            if (!orders || orders.length === 0) {
+                alert('You need to purchase this product first to download the file.');
+                return;
+            }
+            
+            // User has purchased, allow download
+            const fileUrl = window.currentProduct.product_files[0].file_url;
+            const fileName = window.currentProduct.product_files[0].file_name;
+            
+            // Open in new tab (Supabase will handle auth)
+            window.open(fileUrl, '_blank');
+        }
+    </script>
+</body>
+</html>

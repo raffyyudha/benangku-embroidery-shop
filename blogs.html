@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog - Embroprime</title>
+    
+    <!-- CSS -->
+    <link href="./cdn/shop/t/25/assets/bootstrap.min.css" rel="stylesheet">
+    <link href="./cdn/shop/t/25/assets/font-awesome.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background:#ffffff; color:#111; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; }
+        
+        /* Top header */
+        .header { background:#fff; padding: 64px 20px 28px; text-align:center; border-bottom:1px solid #eee; }
+        .header h1 { font-size: 44px; font-weight: 800; margin-bottom: 8px; color:#111; }
+        .header p { font-size: 18px; color:#555; }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+        
+        .blog-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 28px; }
+        
+        .blog-card { background:#fff; border-radius:14px; overflow:hidden; border:1px solid #eaeaea; transition: box-shadow .2s, transform .2s; cursor:pointer; }
+        
+        .blog-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+        
+        .blog-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+        
+        .blog-card:hover .blog-image {
+            transform: scale(1.1);
+        }
+        
+        .blog-image-container {
+            position: relative;
+            overflow: hidden;
+            height: 250px;
+        }
+        
+        .blog-date-badge { position:absolute; top:12px; right:12px; background:#111; color:#fff; padding:6px 10px; border-radius:16px; font-size:12px; font-weight:700; z-index:10; }
+        
+        .blog-content { padding: 22px; }
+        
+        .blog-title { font-size:22px; font-weight:800; margin-bottom:10px; color:#111; transition: color .2s; }
+        
+        .blog-card:hover .blog-title { color:#0d6efd; }
+        
+        .blog-excerpt { color:#555; font-size:15px; line-height:1.7; margin-bottom:18px; display:-webkit-box; -webkit-line-clamp:3; line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+        
+        .read-more { color:#0d6efd; font-size:14px; font-weight:700; letter-spacing:.2px; }
+        
+        .loading { text-align:center; padding:100px 20px; color:#666; }
+        
+        .loading i {
+            font-size: 48px;
+            color: #d4af37;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .back-btn { display:inline-block; color:#0d6efd; text-decoration:none; font-weight:700; margin-bottom:32px; }
+        .back-btn:hover { text-decoration:underline; }
+        
+        .no-blogs { text-align:center; padding:100px 20px; color:#666; }
+        
+        .no-blogs i { font-size:64px; margin-bottom:20px; color:#bbb; }
+    </style>
+    
+    <!-- Dark theme overrides for Blog pages -->
+    <style id="blog-dark-overrides">
+        body { background:#0e0e0e; color:#e5e5e5; }
+        a { color:#d4af37; }
+        .header { background:#0e0e0e; border-bottom:1px solid #222; }
+        .header h1 { color:#ffffff; }
+        .header p { color:#aaaaaa; }
+        .blog-card { background:#171717; border:1px solid #2a2a2a; }
+        .blog-card:hover { box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+        .blog-title { color:#eaeaea; }
+        .blog-card:hover .blog-title { color:#d4af37; }
+        .blog-excerpt { color:#bbbbbb; }
+        .blog-date-badge { background:#d4af37; color:#111; }
+        .back-btn { color:#d4af37; }
+        .loading { color:#aaaaaa; }
+        .no-blogs { color:#aaaaaa; }
+        .no-blogs i { color:#666666; }
+    </style>
+    <link rel="shortcut icon" type="image/png" href="./cdn/shop/files/logo1.png">
+    <link rel="stylesheet" href="css/global-styles.css">
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-blog"></i> Our Blog</h1>
+    </div>
+    
+    <div class="container">
+        <a href="index.html" class="back-btn">
+            <i class="fa fa-arrow-left"></i> Back to Home
+        </a>
+        
+        <div id="loadingState" class="loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p style="margin-top: 20px;">Loading blog posts...</p>
+        </div>
+        
+        <div id="blogGrid" class="blog-grid" style="display: none;"></div>
+        
+        <div id="noBlogs" class="no-blogs" style="display: none;">
+            <i class="fas fa-newspaper"></i>
+            <h2>No Blog Posts Yet</h2>
+            <p>Check back soon for new content!</p>
+        </div>
+    </div>
+    
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/supabase-config.js"></script>
+    
+    <script>
+        async function loadBlogs() {
+            try {
+                const { data: blogs, error } = await supabase
+                    .from('blogs')
+                    .select('*')
+                    .eq('status', 'published')
+                    .order('published_at', { ascending: false });
+                
+                if (error) throw error;
+                
+                document.getElementById('loadingState').style.display = 'none';
+                
+                if (!blogs || blogs.length === 0) {
+                    document.getElementById('noBlogs').style.display = 'block';
+                    return;
+                }
+                
+                const grid = document.getElementById('blogGrid');
+                grid.style.display = 'grid';
+                
+                blogs.forEach(blog => {
+                    const image = blog.featured_image || 'https://via.placeholder.com/400x250?text=Blog+Post';
+                    const excerpt = blog.excerpt || 'Read more about this topic...';
+                    const date = new Date(blog.published_at).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+                    
+                    const card = document.createElement('div');
+                    card.className = 'blog-card';
+                    card.onclick = () => window.location.href = `blog-detail.html?slug=${blog.slug}`;
+                    
+                    card.innerHTML = `
+                        <div class="blog-image-container">
+                            <img src="${image}" alt="${blog.title}" class="blog-image" 
+                                 onerror="this.src='https://via.placeholder.com/400x250?text=Blog+Post'">
+                            <div class="blog-date-badge">
+                                <i class="fa fa-calendar"></i> ${date}
+                            </div>
+                        </div>
+                        <div class="blog-content">
+                            <h2 class="blog-title">${blog.title}</h2>
+                            <p class="blog-excerpt">${excerpt}</p>
+                            <div class="read-more">
+                                Read More <i class="fa fa-arrow-right"></i>
+                            </div>
+                        </div>
+                    `;
+                    
+                    grid.appendChild(card);
+                });
+                
+            } catch (error) {
+                console.error('Error loading blogs:', error);
+                document.getElementById('loadingState').innerHTML = `
+                    <i class="fas fa-exclamation-triangle" style="color: #e74c3c;"></i>
+                    <p style="margin-top: 20px; color: #e74c3c;">Failed to load blog posts</p>
+                `;
+            }
+        }
+        
+        loadBlogs();
+    </script>
+</body>
+</html>

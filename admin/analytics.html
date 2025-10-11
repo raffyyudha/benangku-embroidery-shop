@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytics - Admin</title>
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; background:#f5f6fa; }
+    .sidebar { position:fixed; top:0; left:0; height:100vh; width:260px; background:linear-gradient(135deg,#2c3e50,#34495e); color:#fff; overflow-y:auto; z-index:1000; box-shadow:4px 0 10px rgba(0,0,0,0.1); }
+    .sidebar-header { padding:25px 20px; background:rgba(0,0,0,0.2); border-bottom:1px solid rgba(255,255,255,0.1); }
+    .sidebar-header h3 { margin:0; color:#d4af37; font-weight:700; }
+    .sidebar-menu { list-style:none; padding:20px 0; }
+    .sidebar-menu a { display:flex; align-items:center; padding:15px 20px; color:rgba(255,255,255,0.85); text-decoration:none; border-left:3px solid transparent; }
+    .sidebar-menu a:hover, .sidebar-menu a.active { background:rgba(255,255,255,0.1); color:#fff; border-left-color:#d4af37; }
+    .sidebar-menu a i { width:25px; margin-right:12px; text-align:center; }
+    .main-content { margin-left:260px; padding:30px; }
+    .top-bar { background:#fff; padding:20px 30px; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.08); margin-bottom:30px; display:flex; justify-content:space-between; align-items:center; }
+    .stats-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap:20px; }
+    .stat-card { background:#fff; padding:20px; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+    .stat-title { color:#7f8c8d; font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+    .stat-value { font-size:28px; font-weight:700; color:#2c3e50; }
+  </style>
+    <link rel="stylesheet" href="../css/watermark.css">
+    <link rel="stylesheet" href="../css/global-styles.css">
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h3><i class="fas fa-crown"></i> EMBROPRIME</h3>
+      <p>Admin Dashboard</p>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
+      <li><a href="products.html"><i class="fas fa-box"></i> Products</a></li>
+      <li><a href="orders.html"><i class="fas fa-shopping-cart"></i> Orders</a></li>
+      <li><a href="blogs.html"><i class="fas fa-blog"></i> Blogs</a></li>
+      <li><a href="customers.html"><i class="fas fa-users"></i> Customers</a></li>
+      <li><a href="categories.html"><i class="fas fa-tags"></i> Categories</a></li>
+      <li><a href="coupons.html"><i class="fas fa-ticket-alt"></i> Coupons</a></li>
+      <li><a href="reviews.html"><i class="fas fa-star"></i> Reviews</a></li>
+      <li><a href="analytics.html" class="active"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+      <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+      <li><a href="../index.html"><i class="fas fa-arrow-left"></i> Back to Site</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <div class="top-bar">
+      <h1><i class="fas fa-chart-bar"></i> Analytics</h1>
+      <div>
+        <a href="../index.html" class="btn btn-outline-secondary btn-sm" style="margin-right:10px;"><i class="fas fa-arrow-left"></i> Back to Site</a>
+        <button class="btn btn-sm btn-outline-secondary" onclick="loadAnalytics()"><i class="fas fa-sync"></i> Refresh</button>
+      </div>
+    </div>
+
+    <div class="stats-grid" id="stats">
+      <div class="stat-card"><div class="stat-title">Total Revenue</div><div class="stat-value" id="rev">$0.00</div></div>
+      <div class="stat-card"><div class="stat-title">Total Orders</div><div class="stat-value" id="ord">0</div></div>
+      <div class="stat-card"><div class="stat-title">Paid Orders</div><div class="stat-value" id="paid">0</div></div>
+      <div class="stat-card"><div class="stat-title">Pending Orders</div><div class="stat-value" id="pend">0</div></div>
+      <div class="stat-card"><div class="stat-title">Products</div><div class="stat-value" id="prods">0</div></div>
+      <div class="stat-card"><div class="stat-title">Customers</div><div class="stat-value" id="cust">0</div></div>
+    </div>
+  </div>
+
+  <script src="../js/supabase-config.js"></script>
+  <script>
+    async function checkAdmin(){
+      const user = await EmbropAuth.getCurrentUser();
+      if(!user){ window.location.href='../index.html'; return false; }
+      const { data: profile } = await supabase.from('profiles').select('is_admin').eq('id', user.id).single();
+      if(!profile || !profile.is_admin){ alert('Access denied. Admin only!'); window.location.href='../index.html'; return false; }
+      return true;
+    }
+
+    async function countWhere(table, filter){
+      const q = supabase.from(table).select('*', { count:'exact', head:true });
+      let res;
+      if(filter) res = await filter(q); else res = await q;
+      return res.count || 0;
+    }
+
+    async function loadAnalytics(){
+      try{
+        const { data: paid } = await supabase.from('orders').select('total_amount').eq('status','paid');
+        const revenue = (paid||[]).reduce((s,o)=>s + parseFloat(o.total_amount||0), 0);
+        document.getElementById('rev').textContent = '$' + revenue.toFixed(2);
+
+        document.getElementById('ord').textContent = await countWhere('orders');
+        document.getElementById('paid').textContent = await countWhere('orders', q=>q.eq('status','paid'));
+        document.getElementById('pend').textContent = await countWhere('orders', q=>q.eq('status','pending'));
+        document.getElementById('prods').textContent = await countWhere('products');
+        document.getElementById('cust').textContent = await countWhere('profiles');
+      }catch(e){ console.error('Analytics error:', e); }
+    }
+
+    (async function init(){ if(await checkAdmin()){ loadAnalytics(); } })();
+  </script>
+</body>
+</html>

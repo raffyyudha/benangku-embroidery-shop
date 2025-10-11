@@ -1,0 +1,11 @@
+/* Global hover effect for links */
+a:hover,
+a.active,
+.category-list a:hover span,
+.category-list a.active span,
+.sidebar-menu a:hover,
+.sidebar-menu a.active {
+    color: #FFD700 !important; /* Standard Bright Gold */
+    transition: color 0.2s ease-in-out;
+}
+

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayPal Test</title>
+    <style>
+        body {
+            background: #1a1a1a;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            padding: 50px;
+            text-align: center;
+        }
+        
+        .test-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #2a2a2a;
+            padding: 30px;
+            border-radius: 10px;
+        }
+        
+        #paypal-button-container {
+            margin: 30px 0;
+        }
+        
+        .test-info {
+            background: #333;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 PayPal Test</h1>
+        
+        <div class="test-info">
+            <h3>Test Product:</h3>
+            <p><strong>Product:</strong> Test Digital Product</p>
+            <p><strong>Price:</strong> $12.00</p>
+            <p><strong>Mode:</strong> Sandbox</p>
+        </div>
+        
+        <div id="paypal-button-container"></div>
+        
+        <div class="test-info">
+            <h3>Debug Info:</h3>
+            <div id="debug-info">Loading...</div>
+        </div>
+    </div>
+
+    <!-- PayPal SDK -->
+    <script src="https://www.paypal.com/sdk/js?client-id=AUIXZ8DLugKcLDFtlMLDh1PWztUZphcsWRSc4ubSkixwYtSLnsA4hYNbvx0Wxjb844PnRbSqHyRzm2UB&currency=USD"></script>
+    
+    <script>
+        // Debug info
+        document.getElementById('debug-info').innerHTML = `
+            <p><strong>PayPal SDK:</strong> ${typeof paypal !== 'undefined' ? '✅ Loaded' : '❌ Not Loaded'}</p>
+            <p><strong>User Agent:</strong> ${navigator.userAgent.substring(0, 50)}...</p>
+            <p><strong>URL:</strong> ${window.location.href}</p>
+        `;
+        
+        // Initialize PayPal
+        if (typeof paypal !== 'undefined') {
+            paypal.Buttons({
+                createOrder: function(data, actions) {
+                    console.log('🚀 Creating PayPal order...');
+                    
+                    return actions.order.create({
+                        purchase_units: [{
+                            amount: {
+                                currency_code: 'USD',
+                                value: '12.00'
+                            },
+                            description: 'Test Digital Product'
+                        }],
+                        application_context: {
+                            shipping_preference: 'NO_SHIPPING'
+                        }
+                    });
+                },
+                onApprove: function(data, actions) {
+                    console.log('✅ Payment approved:', data);
+                    
+                    return actions.order.capture().then(function(orderData) {
+                        console.log('💰 Payment captured:', orderData);
+                        alert('Payment successful! Order ID: ' + orderData.id);
+                    });
+                },
+                onError: function(err) {
+                    console.error('❌ PayPal error:', err);
+                    alert('Payment failed: ' + err.message);
+                },
+                onCancel: function(data) {
+                    console.log('🚫 Payment cancelled:', data);
+                    alert('Payment cancelled');
+                }
+            }).render('#paypal-button-container');
+            
+            console.log('✅ PayPal buttons rendered');
+        } else {
+            document.getElementById('paypal-button-container').innerHTML = 
+                '<p style="color: #e74c3c;">❌ PayPal SDK not loaded</p>';
+        }
+    </script>
+</body>
+</html>

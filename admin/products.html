@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Admin Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <link rel="stylesheet" href="admin-styles.css">
+    <link rel="stylesheet" href="../css/watermark.css">
+    <link rel="stylesheet" href="../css/global-styles.css">
+</head>
+<body>
+    <!-- Sidebar (sama dengan dashboard.html) -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-crown"></i> EMBROPRIME</h3>
+            <p>Admin Dashboard</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
+            <li><a href="products.html" class="active"><i class="fas fa-box"></i> Products</a></li>
+            <li><a href="orders.html"><i class="fas fa-shopping-cart"></i> Orders</a></li>
+            <li><a href="blogs.html"><i class="fas fa-blog"></i> Blogs</a></li>
+            <li><a href="customers.html"><i class="fas fa-users"></i> Customers</a></li>
+            <li><a href="categories.html"><i class="fas fa-tags"></i> Categories</a></li>
+            <li><a href="coupons.html"><i class="fas fa-ticket-alt"></i> Coupons</a></li>
+            <li><a href="reviews.html"><i class="fas fa-star"></i> Reviews</a></li>
+            <li><a href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+            <li><a href="hero.html"><i class="fas fa-image"></i> Homepage Hero</a></li>
+            <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+            <li><a href="../index.html"><i class="fas fa-arrow-left"></i> Back to Site</a></li>
+        </ul>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <h1><i class="fas fa-box"></i> Products Management</h1>
+            <button class="btn-primary-custom" data-toggle="modal" data-target="#addProductModal">
+                <i class="fas fa-plus"></i> Add New Product
+            </button>
+        </div>
+        
+        <!-- Products List -->
+        <div class="content-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0;">All Products</h2>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="searchProducts" class="form-control" placeholder="Search products..." style="width: 300px;">
+                    <select id="filterStatus" class="form-control" style="width: 150px;">
+                        <option value="">All Status</option>
+                        <option value="published">Published</option>
+                        <option value="draft">Draft</option>
+                        <option value="archived">Archived</option>
+                    </select>
+                </div>
+            </div>
+            <div id="productsList">
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 15px; color: #7f8c8d;">Loading products...</p>
+                </div>
+            </div>
+            <div id="pagination" style="margin-top:16px; display:flex; justify-content:center;"></div>
+        </div>
+    </div>
+    
+    <!-- Add Product Modal -->
+    <div id="addProductModal" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content" style="border-radius: 15px; border: none;">
+                <div class="modal-header" style="background: linear-gradient(135deg, #a8741a 0%, #d4af37 100%); border: none; padding: 25px 30px;">
+                    <h3 class="modal-title" style="color: white; font-weight: 700; margin: 0;">
+                        <i class="fas fa-plus-circle"></i> Add New Product
+                    </h3>
+                    <button type="button" class="close" data-dismiss="modal" style="color: white; opacity: 1; font-size: 28px;">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" style="padding: 30px;">
+                    <form id="addProductForm">
+                        <!-- Product Title -->
+                        <div class="form-group">
+                            <label style="font-weight: 600;"><i class="fas fa-tag"></i> Product Title</label>
+                            <input type="text" class="form-control" id="productTitle" placeholder="Enter product title (max 140 characters)" maxlength="140" required>
+                            <small class="form-text text-muted">Character count: <span id="titleCount">0</span>/140</small>
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="form-group">
+                            <label style="font-weight: 600;"><i class="fas fa-align-left"></i> Description</label>
+                            <textarea class="form-control" id="productDescription" rows="4" placeholder="Enter product description" required></textarea>
+                        </div>
+                        
+                        <!-- Category & Price -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;"><i class="fas fa-folder"></i> Category</label>
+                                    <select class="form-control" id="productCategory" required>
+                                        <option value="">Select Category</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;"><i class="fas fa-dollar-sign"></i> Price (USD)</label>
+                                    <input type="number" class="form-control" id="productPrice" placeholder="0.00" step="0.01" min="0" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Discount Price & Status -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;"><i class="fas fa-percent"></i> Discount Price (Optional)</label>
+                                    <input type="number" class="form-control" id="productDiscount" placeholder="0.00" step="0.01" min="0">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label style="font-weight: 600;"><i class="fas fa-check-circle"></i> Status</label>
+                                    <select class="form-control" id="productStatus" required>
+                                        <option value="draft">Draft</option>
+                                        <option value="published">Published</option>
+                                        <option value="archived">Archived</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Tags -->
+                        <div class="form-group">
+                            <label style="font-weight: 600;"><i class="fas fa-tags"></i> Tags (Max 13)</label>
+                            <input type="text" class="form-control" id="productTags" placeholder="Enter tags separated by commas (e.g., animal, mandala, floral)">
+                            <small class="form-text text-muted">Separate tags with commas. Maximum 13 tags.</small>
+                        </div>
+                        
+                        <!-- Exclusive / Membership & Bundle -->
+                        <div class="form-group" style="border-top: 1px solid #eee; padding-top: 15px;">
+                            <label style="font-weight: 600;"><i class="fas fa-gem"></i> Exclusive / Membership</label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" id="productIsExclusive">
+                                        <label class="form-check-label" for="productIsExclusive">Exclusive member product (free for members)</label>
+                                    </div>
+                                    <div class="form-group" style="margin-top: 10px;">
+                                        <label><i class="fas fa-id-badge"></i> Exclusive Tier</label>
+                                        <select class="form-control" id="exclusiveTierSelect">
+                                            <option value="">Select Tier</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" id="productIsBundle">
+                                        <label class="form-check-label" for="productIsBundle">This product grants membership (bundle)</label>
+                                    </div>
+                                    <div class="form-group" style="margin-top: 10px;">
+                                        <label><i class="fas fa-id-card"></i> Grants Tier</label>
+                                        <select class="form-control" id="grantsTierSelect">
+                                            <option value="">Select Tier</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fas fa-hourglass-half"></i> Duration (days, empty = lifetime)</label>
+                                        <input type="number" class="form-control" id="grantsDurationDays" min="1" placeholder="e.g., 365">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Images Upload -->
+                        <div class="form-group">
+                            <label style="font-weight: 600;"><i class="fas fa-images"></i> Product Images (Max 10)</label>
+                            
+                            <!-- Hidden file input -->
+                            <input type="file" id="productImages" multiple accept="image/*,image/jpeg,image/png,image/jpg,image/webp" style="display: none;">
+                            
+                            <!-- Custom upload area -->
+                            <div id="uploadArea" style="border: 2px dashed #ddd; border-radius: 10px; padding: 30px; text-align: center; background: #f8f9fa; cursor: pointer; transition: all 0.3s;">
+                                <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: #a8741a; margin-bottom: 15px;"></i>
+                                <h4 style="margin-bottom: 10px; color: #333;">Click to Select Images or Drag & Drop</h4>
+                                <p style="color: #666; margin-bottom: 15px;">
+                                    <strong>Select MULTIPLE images at once (Ctrl+Click or Shift+Click)</strong><br>
+                                    Maximum 10 images. First image will be the thumbnail.
+                                </p>
+                                <button type="button" class="btn btn-primary" style="background: #a8741a; border: none; padding: 10px 30px;">
+                                    <i class="fas fa-images"></i> Choose Images
+                                </button>
+                            </div>
+                            
+                            <!-- Image preview with remove buttons -->
+                            <div id="imagePreview" style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 10px;"></div>
+                            <div id="existingImages"></div>
+                        </div>
+                        
+                        <!-- Video Upload -->
+                        <div class="form-group">
+                            <label style="font-weight: 600;"><i class="fas fa-video"></i> Product Video (Optional, Max 15s)</label>
+                            <input type="file" class="form-control-file" id="productVideo" accept="video/mp4,video/webm">
+                            <small class="form-text text-muted">MP4 or WebM format, maximum 15 seconds.</small>
+                            <div id="existingVideo"></div>
+                        </div>
+                        
+                        <!-- Digital File Upload -->
+                        <div class="form-group">
+                            <label style="font-weight: 600;"><i class="fas fa-file-archive"></i> Digital File (RAR/ZIP)</label>
+                            <input type="file" class="form-control-file" id="productFile" accept=".zip,.rar,.7z,application/zip,application/x-zip-compressed,application/x-rar-compressed" required>
+                            <small class="form-text text-muted">Upload the digital product file (RAR or ZIP, max 500MB).</small>
+                            <div id="fileSize" style="margin-top: 5px; color: #666; font-size: 13px;"></div>
+                            <div id="existingFile"></div>
+                        </div>
+
+                        <!-- Bundle Files Upload (visible when 'is_bundle' checked) -->
+                        <div class="form-group" id="bundleFilesGroup" style="display:none;">
+                            <label style="font-weight: 600;"><i class="fas fa-box-open"></i> Bundle Files (ZIP/PDF/DOC - Multiple)</label>
+                            <input type="file" class="form-control-file" id="bundleFiles" multiple accept=".zip,.rar,.7z,.pdf,.doc,.docx,.txt,application/zip,application/x-zip-compressed,application/x-rar-compressed,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+                            <small class="form-text text-muted">Upload 2 or more files for bundle (each max 500MB).</small>
+                            <div id="bundleFilesInfo" style="margin-top: 5px; color: #666; font-size: 13px;"></div>
+                            <div id="existingBundleFiles"></div>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <div style="text-align: right; margin-top: 30px;">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn-primary-custom" id="submitProduct">
+                                <i class="fas fa-save"></i> Save Product
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- jQuery & Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Supabase Config -->
+    <script src="../js/supabase-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
+    
+    <!-- Admin Styles -->
+    <link rel="stylesheet" href="dashboard.html" type="text/html">
+    <style>
+        /* Copy all styles from dashboard.html here */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; background: #f5f6fa; }
+        .sidebar { position: fixed; top: 0; left: 0; height: 100vh; width: 260px; background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%); color: white; overflow-y: auto; z-index: 1000; box-shadow: 4px 0 10px rgba(0,0,0,0.1); }
+        .sidebar-header { padding: 25px 20px; background: rgba(0,0,0,0.2); border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h3 { margin: 0; font-size: 20px; font-weight: 700; color: #d4af37; }
+        .sidebar-header p { margin: 5px 0 0 0; font-size: 12px; color: rgba(255,255,255,0.7); }
+        .sidebar-menu { list-style: none; padding: 20px 0; }
+        .sidebar-menu li { margin: 0; }
+        .sidebar-menu a { display: flex; align-items: center; padding: 15px 20px; color: rgba(255,255,255,0.8); text-decoration: none; transition: all 0.3s; border-left: 3px solid transparent; }
+        .sidebar-menu a:hover, .sidebar-menu a.active { background: rgba(255,255,255,0.1); color: white; border-left-color: #d4af37; }
+        .sidebar-menu a i { margin-right: 12px; font-size: 18px; width: 25px; text-align: center; }
+        .main-content { margin-left: 260px; padding: 30px; min-height: 100vh; }
+        .top-bar { background: white; padding: 20px 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+        .top-bar h1 { margin: 0; font-size: 28px; font-weight: 700; color: #2c3e50; }
+        .content-card { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 30px; }
+        .btn-primary-custom { background: linear-gradient(135deg, #a8741a 0%, #d4af37 100%); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; transition: all 0.3s; }
+        .btn-primary-custom:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(168,116,26,0.3); }
+        .loading-spinner { text-align: center; padding: 50px; }
+        .spinner { width: 50px; height: 50px; border: 4px solid #f3f3f3; border-top: 4px solid #a8741a; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .table-custom { width: 100%; }
+        .table-custom th { background: #f5f6fa; color: #2c3e50; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; padding: 12px; border: none; }
+        .table-custom td { padding: 15px 12px; vertical-align: middle; border-bottom: 1px solid #f5f6fa; }
+        .table-custom tr:hover { background: #f8f9fa; }
+        .badge-custom { padding: 5px 12px; border-radius: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+
+        /* Pagination pills styling */
+        #pagination { margin-top: 20px; }
+        #pagination .pagination { gap: 8px; }
+        #pagination .page-item { list-style: none; }
+        #pagination .page-link {
+            border-radius: 999px;
+            border: 1px solid #cfcfcf;
+            background: #eee;
+            color: #111;
+            padding: 8px 14px;
+            font-weight: 600;
+            line-height: 1;
+            min-width: 36px;
+            text-align: center;
+        }
+        #pagination .page-item.disabled .page-link { opacity: .5; pointer-events: none; }
+        #pagination .page-item.active .page-link {
+            background: #e6e6e6;
+            border-color: #333;
+        }
+    </style>
+    
+    <!-- Products Script -->
+    <script src="products-script.js"></script>
+    <script>
+        // Function to create a unique slug
+        async function createUniqueSlug(title) {
+            let baseSlug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+            let slug = baseSlug;
+            let isUnique = false;
+            let counter = 1;
+
+            while (!isUnique) {
+                const { data, error } = await supabase
+                    .from('products')
+                    .select('slug')
+                    .eq('slug', slug)
+                    .maybeSingle();
+
+                if (error) {
+                    console.error('Error checking slug uniqueness:', error);
+                    return `${baseSlug}-${Date.now()}`;
+                }
+
+                if (!data) {
+                    isUnique = true;
+                } else {
+                    slug = `${baseSlug}-${counter}`;
+                    counter++;
+                }
+            }
+            return slug;
+        }
+
+        // Character counter
+        document.getElementById('productTitle').addEventListener('input', function() {
+            document.getElementById('titleCount').textContent = this.value.length;
+        });
+
+        // Pagination & filter/search state
+        const PAGE_SIZE = 12;
+        let currentPage = 1;
+        let totalProducts = 0;
+        let currentSearch = '';
+        let currentStatus = '';
+        const debounce = (fn, delay=400) => { let t; return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args), delay); }; };
+
+        try{
+            document.getElementById('searchProducts').addEventListener('input', debounce(e=>{ currentSearch = e.target.value.trim(); loadProducts(1); }));
+            document.getElementById('filterStatus').addEventListener('change', e=>{ currentStatus = e.target.value; loadProducts(1); });
+        }catch(_){ }
+
+        // Load categories
+        async function loadCategories() {
+            const { data: categories } = await supabase
+                .from('categories')
+                .select('*')
+                .order('name');
+            
+            const select = document.getElementById('productCategory');
+            select.innerHTML = '<option value="">Select Category</option>';
+            
+            categories?.forEach(cat => {
+                select.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+            });
+        }
+
+        // Reorder existing images (move left/right) and persist 'position'
+        async function moveExistingImage(imageId, dir, productId){
+            try{
+                const list = document.getElementById('existingImagesList');
+                if(!list) return;
+                const items = Array.from(list.querySelectorAll('.existing-img'));
+                const idx = items.findIndex(el => el.getAttribute('data-image-id') === String(imageId));
+                if (idx < 0) return;
+                const targetIdx = idx + (dir < 0 ? -1 : 1);
+                if (targetIdx < 0 || targetIdx >= items.length) return;
+                const node = items[idx];
+                const ref = dir < 0 ? items[targetIdx] : items[targetIdx].nextSibling;
+                list.insertBefore(node, ref);
+                await persistExistingOrder(productId);
+            }catch(e){
+                console.error('moveExistingImage error:', e);
+                alert('Failed to reorder image: ' + (e.message||e));
+            }
+        }
+
+        async function persistExistingOrder(productId){
+            const list = document.getElementById('existingImagesList');
+            if(!list) return;
+            const ids = Array.from(list.querySelectorAll('.existing-img')).map((el)=> el.getAttribute('data-image-id'));
+            try{
+                await Promise.all(ids.map((id, i)=> supabase.from('product_images').update({ position: i }).eq('id', id)));
+                // Refresh to reflect new order
+                editProduct(productId);
+            }catch(e){
+                console.error('persistExistingOrder error:', e);
+                alert('Failed to save order: ' + (e.message||e));
+            }
+        }
+
+        async function setThumbnailImage(imageId, productId){
+            try{
+                // Clear other thumbnails for this product, then set one
+                await supabase.from('product_images').update({ is_thumbnail: false }).eq('product_id', productId);
+                const { error } = await supabase.from('product_images').update({ is_thumbnail: true }).eq('id', imageId);
+                if (error) throw error;
+                editProduct(productId);
+            }catch(e){
+                console.error('setThumbnailImage error:', e);
+                alert('Failed to set thumbnail: ' + (e.message||e));
+            }
+        }
+
+        async function toggleBest(productId, currentlyBest){
+            try{
+                // Limit to 6 best-selling slots (count across all products)
+                let bestCount = 0;
+                try{
+                    const { count } = await supabase
+                      .from('products')
+                      .select('id', { count: 'exact', head: true })
+                      .eq('is_best_selling', true);
+                    bestCount = count || 0;
+                }catch(_){ }
+                if(!currentlyBest && bestCount >= 6){
+                    alert('Maximum 6 Best Selling items reached. Disable one before adding another.');
+                    return;
+                }
+                let newPos = null;
+                if(!currentlyBest){
+                    try{
+                        const { data: rows } = await supabase
+                            .from('products')
+                            .select('bestselling_position')
+                            .eq('is_best_selling', true);
+                        const used = (rows||[]).map(r=>Number(r.bestselling_position)).filter(Boolean);
+                        for(let i=1;i<=6;i++){ if(!used.includes(i)){ newPos = i; break; } }
+                        if(newPos===null) newPos = 6;
+                    }catch(_){ newPos = 6; }
+                }
+                const { error } = await supabase.from('products').update({
+                    is_best_selling: !currentlyBest,
+                    bestselling_position: !currentlyBest ? newPos : null
+                }).eq('id', productId);
+                if(error) throw error;
+                await loadProducts(currentPage);
+            }catch(e){
+                console.error('toggleBest error:', e);
+                alert('Failed to update best selling: ' + (e.message||e));
+            }
+        }
+
+        async function saveBestPosition(productId){
+            try{
+                const input = document.getElementById('bestpos-' + productId);
+                if(!input) return;
+                let pos = parseInt(input.value,10);
+                if(isNaN(pos) || pos < 1) pos = 1;
+                if(pos > 6) pos = 6;
+                input.value = pos;
+                const { error } = await supabase.from('products').update({ bestselling_position: pos }).eq('id', productId);
+                if(error) throw error;
+                await loadProducts();
+            }catch(e){
+                console.error('saveBestPosition error:', e);
+                alert('Failed to save Best Selling position: ' + (e.message||e));
+            }
+        }
+        
+        // Load membership tiers for Exclusive/Bundle UI
+        async function loadMembershipTiers() {
+            try {
+                const { data: tiers } = await supabase
+                    .from('membership_tiers')
+                    .select('*')
+                    .eq('is_active', true)
+                    .order('name');
+                const exSel = document.getElementById('exclusiveTierSelect');
+                const grSel = document.getElementById('grantsTierSelect');
+                if (exSel) {
+                    exSel.innerHTML = '<option value="">Select Tier</option>';
+                    tiers?.forEach(t => exSel.innerHTML += `<option value="${t.id}">${t.name}</option>`);
+                }
+                if (grSel) {
+                    grSel.innerHTML = '<option value="">Select Tier</option>';
+                    tiers?.forEach(t => grSel.innerHTML += `<option value="${t.id}">${t.name}</option>`);
+                }
+            } catch (e) {
+                console.warn('Failed to load membership tiers:', e);
+            }
+        }
+        
+        // Load products
+        async function loadProducts(page = 1) {
+            console.log('🔄 Loading products, page:', page);
+            
+            try {
+                // Check if supabase is available
+                if (!window.supabase) {
+                    throw new Error('Supabase not initialized');
+                }
+                
+                currentPage = page;
+                const from = (page - 1) * PAGE_SIZE;
+                const to = from + PAGE_SIZE - 1;
+
+                console.log('📊 Fetching products from', from, 'to', to);
+
+                // Count query with filters
+                let cq = supabase.from('products').select('id', { count: 'exact', head: true });
+                if (currentSearch) cq = cq.ilike('title', `%${currentSearch}%`);
+                if (currentStatus) cq = cq.eq('status', currentStatus);
+                const { count: total, error: countError } = await cq;
+                
+                if (countError) {
+                    console.error('Count query error:', countError);
+                    throw countError;
+                }
+                
+                totalProducts = total || 0;
+                console.log('📈 Total products:', totalProducts);
+
+                // Data query with same filters and range
+                let dq = supabase
+                    .from('products')
+                    .select(`
+                        *,
+                        categories (name),
+                        product_images (image_url, is_thumbnail)
+                    `)
+                    .order('created_at', { ascending: false })
+                    .range(from, to);
+                if (currentSearch) dq = dq.ilike('title', `%${currentSearch}%`);
+                if (currentStatus) dq = dq.eq('status', currentStatus);
+
+                const { data: products, error } = await dq;
+                
+                if (error) {
+                    console.error('Data query error:', error);
+                    throw error;
+                }
+                
+                console.log('📦 Products loaded:', products?.length || 0);
+                
+                if (!products || products.length === 0) {
+                    document.getElementById('productsList').innerHTML = '<p style="text-align: center; color: #7f8c8d; padding: 50px;">No products found. Click "Add New Product" to get started!</p>';
+                    renderPagination(totalProducts, currentPage);
+                    return;
+                }
+
+                let html = '<table class="table table-custom"><thead><tr>';
+                html += '<th>Product</th><th>Category</th><th>Price</th><th>Status</th><th>Featured</th><th>Order</th><th>Best</th><th>BS Order</th><th>Actions</th>';
+                html += '</tr></thead><tbody>';
+                
+                products.forEach(product => {
+                    const thumbnail = product.product_images?.find(img => img.is_thumbnail)?.image_url || 'https://via.placeholder.com/50';
+                    const statusClass = product.status === 'published' ? 'success' : product.status === 'draft' ? 'warning' : 'danger';
+                    const exBadge = product.is_exclusive ? '<span class="badge-custom badge-warning" style="margin-left:8px;"><i class="fas fa-gem"></i> Exclusive</span>' : '';
+                    const bundleBadge = product.is_bundle ? '<span class="badge-custom badge-success" style="margin-left:8px;"><i class="fas fa-id-card"></i> Bundle</span>' : '';
+                    
+                    html += '<tr>';
+                    html += '<td><div style="display: flex; align-items: center; gap: 12px;"><img src="' + thumbnail + '" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;"><div><strong>' + product.title + '</strong> ' + exBadge + ' ' + bundleBadge + '<br><small class="text-muted">' + product.slug + '</small></div></div></td>';
+                    html += '<td>' + (product.categories?.name || '-') + '</td>';
+                    html += '<td><strong>$' + parseFloat(product.price).toFixed(2) + '</strong></td>';
+                    html += '<td><span class="badge-custom badge-' + statusClass + '">' + product.status + '</span></td>';
+                    // Featured toggle
+                    html += '<td style="text-align:center;">' +
+                            '<button class="btn btn-sm" title="' + (product.is_featured ? 'Unfeature' : 'Feature') + '" ' +
+                            'onclick="toggleFeatured(\'' + product.id + '\',' + (product.is_featured ? 'true' : 'false') + ')" ' +
+                            'style="background:' + (product.is_featured ? '#ffd700' : '#e9ecef') + '; color:' + (product.is_featured ? '#000' : '#333') + '; border:1px solid #ccc;">' +
+                            '<i class="fas fa-star"></i></button>' +
+                            '</td>';
+                    // Featured order input 1..5
+                    html += '<td style="width:90px;">' +
+                            '<input type="number" min="1" max="5" class="form-control form-control-sm" id="featpos-' + product.id + '" ' +
+                            'value="' + (product.featured_position || '') + '" ' + (product.is_featured ? '' : 'disabled') + ' ' +
+                            'onblur="saveFeaturedPosition(\'' + product.id + '\')">' +
+                            '</td>';
+                    // Best selling toggle (trophy)
+                    html += '<td style="text-align:center;">' +
+                            '<button class="btn btn-sm" title="' + (product.is_best_selling ? 'Remove from Best Selling' : 'Mark as Best Selling') + '" ' +
+                            'onclick="toggleBest(\'' + product.id + '\',' + (product.is_best_selling ? 'true' : 'false') + ')" ' +
+                            'style="background:' + (product.is_best_selling ? '#ffd700' : '#e9ecef') + '; color:' + (product.is_best_selling ? '#000' : '#333') + '; border:1px solid #ccc;">' +
+                            '<i class="fas fa-trophy"></i></button>' +
+                            '</td>';
+                    // Best selling order input 1..6
+                    html += '<td style="width:90px;">' +
+                            '<input type="number" min="1" max="6" class="form-control form-control-sm" id="bestpos-' + product.id + '" ' +
+                            'value="' + (product.bestselling_position || '') + '" ' + (product.is_best_selling ? '' : 'disabled') + ' ' +
+                            'onblur="saveBestPosition(\'' + product.id + '\')">' +
+                            '</td>';
+                    html += '<td>' +
+                             '<button class="btn btn-sm btn-primary-custom" onclick="editProduct(\'' + product.id + '\')" title="Edit"><i class="fas fa-edit"></i></button> ' +
+                             '<button class="btn btn-sm btn-secondary" onclick="duplicateProduct(\'' + product.id + '\')" title="Duplicate"><i class="fas fa-clone"></i></button> ' +
+                             '<button class="btn btn-sm btn-danger" onclick="deleteProduct(\'' + product.id + '\')" title="Delete"><i class="fas fa-trash"></i></button>' +
+                           '</td>';
+                    html += '</tr>';
+                });
+                
+                html += '</tbody></table>';
+                document.getElementById('productsList').innerHTML = html;
+                renderPagination(totalProducts, currentPage);
+                
+                console.log('✅ Products loaded successfully');
+                
+            } catch (error) {
+                console.error('❌ Error loading products:', error);
+                document.getElementById('productsList').innerHTML = '<p style="text-align: center; color: #e74c3c; padding: 50px;">Error loading products: ' + error.message + '<br><small>Check browser console for details</small></p>';
+            }
+        }
+
+        function renderPagination(total, page){
+            const container = document.getElementById('pagination');
+            if (!container) return;
+            const pages = Math.max(1, Math.ceil((total||0)/PAGE_SIZE));
+            if (pages <= 1) { container.innerHTML = ''; return; }
+            let start = Math.max(1, page - 2);
+            let end = Math.min(pages, start + 4);
+            start = Math.max(1, end - 4);
+            const pageBtn = (p, active=false)=>`<li class="page-item ${active?'active':''}"><a class="page-link" href="#" onclick="goToPage(${p});return false;">${p}</a></li>`;
+            const prevDisabled = page<=1 ? ' disabled' : '';
+            const nextDisabled = page>=pages ? ' disabled' : '';
+            const numbers = Array.from({length: end-start+1}, (_,i)=> start+i).map(p=>pageBtn(p, p===page)).join('');
+            container.innerHTML = `
+                <nav aria-label="Products pagination">
+                  <ul class="pagination">
+                    <li class="page-item${prevDisabled}"><a class="page-link" href="#" onclick="goToPage(${page-1});return false;">Prev</a></li>
+                    ${numbers}
+                    <li class="page-item${nextDisabled}"><a class="page-link" href="#" onclick="goToPage(${page+1});return false;">Next</a></li>
+                  </ul>
+                </nav>`;
+            window._totalPages = pages;
+        }
+        function goToPage(p){ const pages = window._totalPages||1; if (p<1||p>pages) return; loadProducts(p); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        
+        // ===== Featured helpers (max 5) =====
+        async function toggleFeatured(productId, currentlyFeatured){
+            try{
+                // Count across all products
+                let featuredCount = 0;
+                try{
+                    const { count } = await supabase
+                      .from('products')
+                      .select('id', { count: 'exact', head: true })
+                      .eq('is_featured', true);
+                    featuredCount = count || 0;
+                }catch(_){ }
+                if(!currentlyFeatured && featuredCount >= 5){
+                    alert('Maximum 5 featured items reached. Disable one before adding another.');
+                    return;
+                }
+                let newPos = null;
+                if(!currentlyFeatured){
+                    try{
+                        const { data: rows } = await supabase
+                          .from('products')
+                          .select('featured_position')
+                          .eq('is_featured', true);
+                        const used = (rows||[]).map(r=>Number(r.featured_position)).filter(Boolean);
+                        for(let i=1;i<=5;i++){ if(!used.includes(i)){ newPos = i; break; } }
+                        if(newPos===null) newPos = 5;
+                    }catch(_){ newPos = 5; }
+                }
+                const { error } = await supabase.from('products').update({
+                    is_featured: !currentlyFeatured,
+                    featured_position: !currentlyFeatured ? newPos : null
+                }).eq('id', productId);
+                if(error) throw error;
+                await loadProducts(currentPage);
+            }catch(e){
+                console.error('toggleFeatured error:', e);
+                alert('Failed to update featured: ' + (e.message||e));
+            }
+        }
+
+        async function saveFeaturedPosition(productId){
+            try{
+                const input = document.getElementById('featpos-' + productId);
+                if(!input) return;
+                let pos = parseInt(input.value,10);
+                if(isNaN(pos) || pos < 1) pos = 1;
+                if(pos > 5) pos = 5;
+                input.value = pos;
+                const { error } = await supabase.from('products').update({
+                    featured_position: pos
+                }).eq('id', productId);
+                if(error) throw error;
+                await loadProducts();
+            }catch(e){
+                console.error('saveFeaturedPosition error:', e);
+                alert('Failed to save position: ' + (e.message||e));
+            }
+        }
+
+        // Edit product function
+        async function editProduct(productId) {
+            try {
+                // Get product details with images, videos, files
+                const { data: product, error } = await supabase
+                    .from('products')
+                    .select(`
+                        *,
+                        product_images (id, image_url, is_thumbnail, position),
+                        product_videos (id, video_url, thumbnail_url),
+                        product_files (id, file_name, file_size)
+                    `)
+                    .eq('id', productId)
+                    .single();
+                
+                if (error) throw error;
+                
+                // Ensure tiers loaded then fill form with product data
+                await loadMembershipTiers();
+                // Fill form with product data
+                document.getElementById('productTitle').value = product.title;
+                document.getElementById('productDescription').value = product.description;
+                document.getElementById('productCategory').value = product.category_id;
+                document.getElementById('productPrice').value = product.price;
+                document.getElementById('productDiscount').value = product.discount_price || '';
+                document.getElementById('productStatus').value = product.status;
+                document.getElementById('productTags').value = product.tags?.join(', ') || '';
+                // Membership fields
+                document.getElementById('productIsExclusive').checked = !!product.is_exclusive;
+                document.getElementById('exclusiveTierSelect').value = product.exclusive_tier_id || '';
+                document.getElementById('productIsBundle').checked = !!product.is_bundle;
+                document.getElementById('grantsTierSelect').value = product.grants_tier_id || '';
+                document.getElementById('grantsDurationDays').value = product.grants_duration_days || '';
+                // Sync bundle UI visibility
+                try { syncBundleUI(); } catch(_){ }
+                
+                // Show existing images
+                const existingImagesDiv = document.getElementById('existingImages');
+                if (product.product_images && product.product_images.length > 0) {
+                    const imgs = product.product_images.slice().sort((a,b)=> (a.position ?? 1e9) - (b.position ?? 1e9));
+                    let imagesHtml = '<div style="margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px;"><strong style="color: #28a745;">✓ Existing Images:</strong><br><div id="existingImagesList" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">';
+                    imgs.forEach(img => {
+                        imagesHtml += `
+                            <div class="existing-img" data-image-id="${img.id}" style="position: relative; display: inline-block;">
+                                <img src="${img.image_url}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; border: ${img.is_thumbnail ? '3px solid #a8741a' : '1px solid #ddd'};" title="${img.is_thumbnail ? 'Thumbnail' : 'Image'}">
+                                <div style="position:absolute; top:-5px; left:-5px; display:flex; gap:4px;">
+                                  <button onclick="moveExistingImage('${img.id}', -1, '${product.id}')" title="Move left" style="background:#6c757d;color:#fff;border:none;border-radius:3px;width:20px;height:20px;line-height:20px;padding:0;font-size:12px;">◄</button>
+                                  <button onclick="moveExistingImage('${img.id}', 1, '${product.id}')" title="Move right" style="background:#6c757d;color:#fff;border:none;border-radius:3px;width:20px;height:20px;line-height:20px;padding:0;font-size:12px;">►</button>
+                                </div>
+                                <button onclick="setThumbnailImage('${img.id}', '${product.id}')" style="position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); background: ${img.is_thumbnail ? '#a8741a' : '#343a40'}; color: white; border: none; border-radius: 10px; padding: 2px 6px; cursor: pointer; font-size: 10px;" title="Set as Thumbnail">${img.is_thumbnail ? 'THUMB' : 'Set'}</button>
+                                <button onclick="deleteImage('${img.id}', '${product.id}')" style="position: absolute; top: -5px; right: -5px; background: #dc3545; color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0;" title="Delete Image">×</button>
+                            </div>
+                        `;
+                    });
+                    imagesHtml += '</div><div style="margin-top:8px;color:#6c757d;font-size:12px;">Tip: Use ◄ ► to reorder. The first image is #1 and used if no thumbnail explicitly set.</div></div>';
+                    existingImagesDiv.innerHTML = imagesHtml;
+                } else {
+                    existingImagesDiv.innerHTML = '';
+                }
+                
+                // Show existing video
+                const existingVideoDiv = document.getElementById('existingVideo');
+                if (product.product_videos && product.product_videos.length > 0) {
+                    const video = product.product_videos[0];
+                    const videoHtml = `
+                        <div style="margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px;">
+                            <strong style="color: #28a745;">✓ Existing Video:</strong>
+                            <div style="display:flex; align-items:flex-start; gap:12px; margin-top:8px;">
+                                <div style="position: relative; display: inline-block;">
+                                    <video src="${video.video_url}" controls style="max-width: 220px; height: auto; border-radius: 5px;"></video>
+                                    <button onclick="deleteVideo('${video.id}', '${product.id}')" style="position: absolute; top: 5px; right: 5px; background: #dc3545; color: white; border: none; border-radius: 5px; padding: 5px 10px; cursor: pointer; font-size: 12px; font-weight: 600;" title="Delete Video">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </div>
+                                <div style="min-width:120px;">
+                                    <div style="font-weight:600;color:#333;margin-bottom:6px;">Current Thumbnail</div>
+                                    ${video.thumbnail_url ? `<img src="${video.thumbnail_url}" style="width:120px;height:120px;object-fit:cover;border:1px solid #ddd;border-radius:6px;">` : `<div style="width:120px;height:120px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #ddd;border-radius:6px;color:#666;">None</div>`}
+                                    <div style="font-size:12px;color:#777;margin-top:6px;">To change, select a new image in "Video Thumbnail" above and save.</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    existingVideoDiv.innerHTML = videoHtml;
+                } else {
+                    existingVideoDiv.innerHTML = '';
+                }
+                
+                // Show existing digital files (list)
+                const existingFileDiv = document.getElementById('existingFile');
+                const existingBundleDiv = document.getElementById('existingBundleFiles');
+                const files = Array.isArray(product.product_files) ? product.product_files : [];
+                if (files.length > 0) {
+                    const list = files.map(f=>{
+                        const sz = (Number(f.file_size||0) / 1024 / 1024).toFixed(2);
+                        return `<div style="display:flex;align-items:center;gap:10px;margin-top:6px;background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px 8px;">
+                                  <i class=\"fas fa-file\" style=\"color:#a8741a;\"></i>
+                                  <span style=\"flex:1;\">${f.file_name} <span style=\"color:#666;\">(${sz} MB)</span></span>
+                                  <button onclick=\"deleteFile('${f.id}','${product.id}')\" class=\"btn btn-sm btn-danger\"><i class=\"fas fa-trash\"></i></button>
+                                </div>`;
+                    }).join('');
+                    const html = `<div style="margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px;"><strong style="color: #28a745;">✓ Existing Files (${files.length}):</strong><div style="margin-top:6px;">${list}</div></div>`;
+                    if (existingFileDiv) existingFileDiv.innerHTML = html;
+                    if (existingBundleDiv) existingBundleDiv.innerHTML = html;
+                } else {
+                    if (existingFileDiv) existingFileDiv.innerHTML = '';
+                    if (existingBundleDiv) existingBundleDiv.innerHTML = '';
+                }
+                
+                // Make file upload optional for edit
+                document.getElementById('productFile').removeAttribute('required');
+                try { document.getElementById('bundleFiles').removeAttribute('required'); } catch(_){ }
+                
+                // Change modal title
+                document.querySelector('#addProductModal .modal-title').innerHTML = '<i class="fas fa-edit"></i> Edit Product';
+                
+                // Change button text
+                document.getElementById('submitProduct').innerHTML = '<i class="fas fa-save"></i> Update Product';
+                
+                // Store product ID for update
+                document.getElementById('addProductForm').dataset.productId = productId;
+                
+                // Show modal
+                $('#addProductModal').modal('show');
+                
+            } catch (error) {
+                console.error('Error loading product:', error);
+                alert('Error loading product: ' + error.message);
+            }
+        }
+        
+        // Delete image function
+        async function deleteImage(imageId, productId) {
+            if (!confirm('Delete this image?')) return;
+            
+            try {
+                // Get image data first to delete from storage
+                const { data: image } = await supabase
+                    .from('product_images')
+                    .select('image_url')
+                    .eq('id', imageId)
+                    .single();
+                
+                if (image) {
+                    // Extract file path from URL
+                    const urlParts = image.image_url.split('/');
+                    const fileName = urlParts[urlParts.length - 1];
+                    const filePath = `products/${fileName}`;
+                    
+                    // Delete from storage
+                    await supabase.storage
+                        .from('product-images')
+                        .remove([filePath]);
+                }
+                
+                // Delete from database
+                const { error } = await supabase
+                    .from('product_images')
+                    .delete()
+                    .eq('id', imageId);
+                
+                if (error) throw error;
+                
+                alert('Image deleted successfully!');
+                
+                // Reload product to refresh display
+                editProduct(productId);
+                
+            } catch (error) {
+                console.error('Error deleting image:', error);
+                alert('Error deleting image: ' + error.message);
+            }
+        }
+        
+        // Delete video function
+        async function deleteVideo(videoId, productId) {
+            if (!confirm('Delete this video?')) return;
+            
+            try {
+                // Get video data first to delete from storage
+                const { data: video } = await supabase
+                    .from('product_videos')
+                    .select('video_url')
+                    .eq('id', videoId)
+                    .single();
+                
+                if (video) {
+                    // Extract file path from URL
+                    const urlParts = video.video_url.split('/');
+                    const fileName = urlParts[urlParts.length - 1];
+                    const filePath = `products/${fileName}`;
+                    
+                    // Delete from storage
+                    await supabase.storage
+                        .from('product-videos')
+                        .remove([filePath]);
+                }
+                
+                // Delete from database
+                const { error } = await supabase
+                    .from('product_videos')
+                    .delete()
+                    .eq('id', videoId);
+                
+                if (error) throw error;
+                
+                alert('Video deleted successfully!');
+                
+                // Reload product to refresh display
+                editProduct(productId);
+                
+            } catch (error) {
+                console.error('Error deleting video:', error);
+                alert('Error deleting video: ' + error.message);
+            }
+        }
+        
+        // Delete product function
+        async function deleteProduct(productId) {
+            if (!confirm('Are you sure you want to PERMANENTLY delete this product? This will also delete all associated order history and files. This action CANNOT be undone.')) {
+                return;
+            }
+
+            try {
+                // Call the RPC function to clean up all DB dependencies (bypasses RLS)
+                const { error: cleanupError } = await supabase.rpc('cleanup_product_dependencies', { 
+                    product_id_to_delete: productId 
+                });
+                if (cleanupError) throw cleanupError;
+
+                // Now that dependencies are gone, delete the main product record
+                const { error: productDeleteError } = await supabase.from('products').delete().eq('id', productId);
+                if (productDeleteError) throw productDeleteError;
+
+                alert('Product permanently deleted successfully!');
+                loadProducts(currentPage);
+
+            } catch (error) {
+                console.error('Error deleting product permanently:', error);
+                alert('Error deleting product: ' + error.message);
+            }
+        }
+        
+        // Duplicate product function (simplified and working)
+        async function duplicateProduct(productId) {
+            try {
+                if (!confirm('Duplicate this product? A new draft will be created with basic info copied.')) return;
+
+                // Fetch the original product data including user_id
+                const { data: product, error } = await supabase
+                    .from('products')
+                    .select('user_id, title, description, category_id, price, discount_price, tags, is_exclusive, exclusive_tier_id, is_bundle, grants_tier_id, grants_duration_days')
+                    .eq('id', productId)
+                    .single();
+
+                if (error) throw error;
+
+                // Get current user or use original product's user_id
+                let userId = product.user_id; // Fallback to original user
+                try {
+                    const currentUser = await EmbropAuth.getCurrentUser();
+                    if (currentUser && currentUser.id) {
+                        userId = currentUser.id;
+                    }
+                } catch (authError) {
+                    console.warn('Could not get current user, using original product user_id:', authError);
+                }
+
+                // Prepare the new product data
+                const baseTitle = product.title && product.title.trim() ? product.title.trim() : 'Untitled Product';
+                const newTitle = `${baseTitle} (Copy)`;
+                
+                // Validate title length (ensure it's not too long)
+                const finalTitle = newTitle.length > 140 ? newTitle.substring(0, 137) + '...' : newTitle;
+                const newSlug = await createUniqueSlug(finalTitle);
+
+                const newProductData = {
+                    user_id: userId, // Ensure user_id is always set
+                    title: finalTitle,
+                    slug: newSlug,
+                    description: product.description,
+                    category_id: product.category_id,
+                    price: product.price,
+                    discount_price: product.discount_price,
+                    tags: product.tags,
+                    is_exclusive: product.is_exclusive,
+                    exclusive_tier_id: product.exclusive_tier_id,
+                    is_bundle: product.is_bundle,
+                    grants_tier_id: product.grants_tier_id,
+                    grants_duration_days: product.grants_duration_days,
+                    status: 'draft',
+                    is_featured: false,
+                    featured_position: null,
+                    is_best_selling: false,
+                    bestselling_position: null
+                };
+
+                // Insert the new product
+                const { error: insertError } = await supabase.from('products').insert(newProductData);
+
+                if (insertError) throw insertError;
+
+                alert('Product duplicated as a new draft. Please edit it to add images and files.');
+                await loadProducts(currentPage);
+
+            } catch (e) {
+                console.error('duplicateProduct error:', e);
+                alert('Failed to duplicate: ' + (e.message || e));
+            }
+        }
+
+        // Update form submit to handle both create and update
+        document.getElementById('addProductForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitProduct');
+            const productId = this.dataset.productId;
+            const isUpdate = !!productId;
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + (isUpdate ? 'Updating...' : 'Uploading...');
+            
+            try {
+                const user = await EmbropAuth.getCurrentUser();
+                
+                const title = document.getElementById('productTitle').value;
+                let slug;
+                if (isUpdate) {
+                    // For updates, we keep the existing slug unless the title changes
+                    // and you decide a new slug should be generated.
+                    // For now, we'll just re-use or re-create a simple one.
+                    slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+                } else {
+                    // For new products, ensure the slug is unique
+                    slug = await createUniqueSlug(title);
+                }
+                
+                const productData = {
+                    user_id: user.id,
+                    title,
+                    slug,
+                    description: document.getElementById('productDescription').value,
+                    category_id: document.getElementById('productCategory').value,
+                    price: document.getElementById('productPrice').value,
+                    discount_price: document.getElementById('productDiscount').value || null,
+                    status: document.getElementById('productStatus').value,
+                    tags: document.getElementById('productTags').value.split(',').map(t => t.trim()).filter(t => t).slice(0, 13),
+                    // Membership fields
+                    is_exclusive: document.getElementById('productIsExclusive').checked,
+                    exclusive_tier_id: document.getElementById('exclusiveTierSelect').value || null,
+                    is_bundle: document.getElementById('productIsBundle').checked,
+                    grants_tier_id: document.getElementById('grantsTierSelect').value || null,
+                    grants_duration_days: (function(){ const v = document.getElementById('grantsDurationDays').value; return v ? parseInt(v, 10) : null; })()
+                };
+                
+                let savedProduct;
+                if (isUpdate) {
+                    // Update existing product
+                    const { data, error } = await supabase
+                        .from('products')
+                        .update(productData)
+                        .eq('id', productId)
+                        .select()
+                        .single();
+                    if (error) throw error;
+                    savedProduct = data;
+                } else {
+                    // Create new product
+                    const { data, error } = await supabase
+                        .from('products')
+                        .insert(productData)
+                        .select()
+                        .single();
+                    if (error) throw error;
+                    savedProduct = data;
+                }
+                
+                // Determine starting position and existing thumbnail for image ordering
+                let startPos = 0;
+                let hasExistingImages = false;
+                let existingThumb = false;
+                try{
+                    if (isUpdate) {
+                        const { data: existingImgs } = await supabase
+                          .from('product_images')
+                          .select('id, position, is_thumbnail')
+                          .eq('product_id', savedProduct.id)
+                          .order('position', { ascending: true });
+                        if (Array.isArray(existingImgs) && existingImgs.length){
+                          hasExistingImages = true;
+                          existingThumb = existingImgs.some(im=>im.is_thumbnail);
+                          const positions = existingImgs.map(im=>im.position).filter(p=>p!==null && p!==undefined);
+                          startPos = positions.length ? Math.max(...positions) + 1 : existingImgs.length;
+                        }
+                    }
+                }catch(_){}
+                
+                // Upload images if selected
+                const filesToUpload = selectedFiles.files;
+                console.log('📸 Image files selected:', filesToUpload.length);
+                
+                if (filesToUpload && filesToUpload.length > 0) {
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading ' + filesToUpload.length + ' images...';
+                    
+                    for (let i = 0; i < filesToUpload.length && i < 10; i++) {
+                        const options = {
+                            maxSizeMB: 1,
+                            maxWidthOrHeight: 1920,
+                            useWebWorker: true
+                        };
+                        const file = await imageCompression(filesToUpload[i], options);
+                        const fileName = `${savedProduct.id}_${Date.now()}_${i}.${file.name.split('.').pop()}`;
+                        
+                        console.log(`📤 Uploading image ${i+1}/${filesToUpload.length}: ${file.name}`);
+                        
+                        // Upload to Supabase Storage
+                        const { data: uploadData, error: uploadError } = await supabase.storage
+                            .from('product-images')
+                            .upload(fileName, file, {
+                                cacheControl: '3600',
+                                upsert: false
+                            });
+                        
+                        if (uploadError) {
+                            console.error('❌ Image upload error:', uploadError);
+                            alert(`Error uploading image ${i+1}: ${uploadError.message}`);
+                            continue;
+                        }
+                        
+                        console.log('✅ Image uploaded:', fileName);
+                        
+                        // Get public URL
+                        const { data: { publicUrl } } = supabase.storage
+                            .from('product-images')
+                            .getPublicUrl(fileName);
+                        
+                        console.log('🔗 Public URL:', publicUrl);
+                        
+                        // Save to product_images table
+                        const { error: dbError } = await supabase
+                            .from('product_images')
+                            .insert({
+                                product_id: savedProduct.id,
+                                image_url: publicUrl,
+                                position: startPos + i,
+                                is_thumbnail: (!hasExistingImages && !existingThumb && i === 0)
+                            });
+                        
+                        if (dbError) {
+                            console.error('❌ DB insert error:', dbError);
+                        } else {
+                            console.log('✅ Image saved to database');
+                        }
+                    }
+                    console.log('🎉 All images uploaded successfully!');
+                }
+                
+                // Upload video if selected
+                const videoFile = document.getElementById('productVideo').files[0];
+                let videoThumbFile = document.getElementById('productVideoThumb').files[0];
+                if (videoThumbFile) {
+                    videoThumbFile = await compressImage(videoThumbFile);
+                }
+                console.log('🎥 Video file selected:', videoFile ? videoFile.name : 'None');
+                
+                if (videoFile) {
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading video...';
+                    
+                    const fileName = `${savedProduct.id}_${Date.now()}.${videoFile.name.split('.').pop()}`;
+                    console.log('📤 Uploading video:', fileName);
+                    
+                    const { data: uploadData, error: uploadError } = await supabase.storage
+                        .from('product-videos')
+                        .upload(fileName, videoFile);
+                    
+                    if (uploadError) {
+                        console.error('❌ Video upload error:', uploadError);
+                        alert(`Error uploading video: ${uploadError.message}`);
+                    } else {
+                        console.log('✅ Video uploaded');
+                        
+                        const { data: { publicUrl } } = supabase.storage
+                            .from('product-videos')
+                            .getPublicUrl(fileName);
+                        // Optional: upload thumbnail if provided
+                        let thumbPublicUrl = null;
+                        if (videoThumbFile) {
+                            try{
+                                const tName = `${savedProduct.id}_thumb_${Date.now()}.${videoThumbFile.name.split('.').pop()}`;
+                                const { error: tErr } = await supabase.storage
+                                    .from('product-videos')
+                                    .upload(tName, videoThumbFile);
+                                if (tErr) throw tErr;
+                                const { data: { publicUrl: tUrl } } = supabase.storage
+                                    .from('product-videos')
+                                    .getPublicUrl(tName);
+                                thumbPublicUrl = tUrl;
+                            }catch(te){ console.warn('Thumbnail upload error:', te); }
+                        }
+                        const { error: dbError } = await supabase
+                            .from('product_videos')
+                            .insert({
+                                product_id: savedProduct.id,
+                                video_url: publicUrl,
+                                thumbnail_url: thumbPublicUrl
+                            });
+                        
+                        if (dbError) {
+                            console.error('❌ Video DB error:', dbError);
+                        } else {
+                            console.log('✅ Video saved to database');
+                        }
+                    }
+                } else if (videoThumbFile) {
+                    // Update thumbnail for latest existing video if only thumbnail selected
+                    try{
+                        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading video thumbnail...';
+                        const tName = `${savedProduct.id}_thumb_${Date.now()}.${videoThumbFile.name.split('.').pop()}`;
+                        const { error: tErr } = await supabase.storage
+                            .from('product-videos')
+                            .upload(tName, videoThumbFile);
+                        if (tErr) throw tErr;
+                        const { data: { publicUrl: tUrl } } = supabase.storage
+                            .from('product-videos')
+                            .getPublicUrl(tName);
+                        // Find latest video
+                        const { data: latest } = await supabase
+                            .from('product_videos')
+                            .select('id')
+                            .eq('product_id', savedProduct.id)
+                            .order('created_at', { ascending: false })
+                            .limit(1)
+                            .maybeSingle();
+                        if (latest && latest.id){
+                            await supabase.from('product_videos').update({ thumbnail_url: tUrl }).eq('id', latest.id);
+                        }
+                    }catch(thErr){ console.warn('Update video thumbnail error:', thErr); }
+                }
+                
+                // Upload digital files (single for normal product, multiple for bundle)
+                const isBundle = !!productData.is_bundle;
+                if (isBundle) {
+                    const bundleSel = document.getElementById('bundleFiles');
+                    const filesSel = (bundleSel && bundleSel.files) ? bundleSel.files : [];
+                    console.log('📦 Bundle files selected:', filesSel.length);
+                    // Validate minimum files for bundle
+                    if (!isUpdate && filesSel.length < 2) {
+                        alert('Bundle requires at least 2 files. Please select 2 or more files.');
+                        throw new Error('Bundle needs >=2 files');
+                    }
+                    if (isUpdate) {
+                        try{
+                            const { count: existingCount } = await supabase
+                                .from('product_files')
+                                .select('*', { count: 'exact', head: true })
+                                .eq('product_id', savedProduct.id);
+                            const total = (existingCount || 0) + filesSel.length;
+                            if (total < 2) {
+                                alert('Bundle must have at least 2 files in total. Please upload more files.');
+                                throw new Error('Bundle total files < 2');
+                            }
+                        }catch(_){ /* ignore count failure */ }
+                    }
+                    if (filesSel.length > 0) {
+                        submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Uploading ${filesSel.length} bundle files...`;
+                        for (let i = 0; i < filesSel.length; i++) {
+                            const f = filesSel[i];
+                            const maxSize = 500 * 1024 * 1024;
+                            if (f.size > maxSize) { alert(`File too large: ${f.name}`); continue; }
+                            const fileName = `${savedProduct.id}_${Date.now()}_${i}.${(f.name.split('.').pop()||'bin')}`;
+                            try {
+                                const uploadPromise = supabase.storage.from('product-files').upload(fileName, f);
+                                const timeoutPromise = new Promise((_, reject)=> setTimeout(()=>reject(new Error('Upload timeout')), 120000));
+                                const { data: up, error: upErr } = await Promise.race([uploadPromise, timeoutPromise]);
+                                if (upErr) { console.error('File upload error:', upErr); alert(`Error uploading ${f.name}`); continue; }
+                                const { data: { publicUrl } } = supabase.storage.from('product-files').getPublicUrl(fileName);
+                                const { error: dbErr } = await supabase.from('product_files').insert({
+                                    product_id: savedProduct.id,
+                                    file_url: publicUrl,
+                                    file_name: f.name,
+                                    file_size: f.size,
+                                    file_type: f.type
+                                });
+                                if (dbErr) console.error('File DB insert error:', dbErr);
+                            } catch (e) {
+                                console.error('Bundle upload error:', e);
+                            }
+                        }
+                    }
+                } else {
+                    const digitalFile = document.getElementById('productFile').files[0];
+                    console.log('📦 Digital file selected:', digitalFile ? digitalFile.name : 'None');
+                    if (digitalFile) {
+                        const maxSize = 500 * 1024 * 1024;
+                        if (digitalFile.size > maxSize) { alert(`File too large! Maximum size is 500MB. Your file is ${(digitalFile.size/1024/1024).toFixed(2)}MB`); return; }
+                        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading digital file...';
+                        const fileName = `${savedProduct.id}_${Date.now()}.${digitalFile.name.split('.').pop()}`;
+                        try {
+                            const uploadPromise = supabase.storage.from('product-files').upload(fileName, digitalFile);
+                            const timeoutPromise = new Promise((_, reject)=> setTimeout(()=>reject(new Error('Upload timeout - file too large or connection too slow')), 120000));
+                            const { data: uploadData, error: uploadError } = await Promise.race([uploadPromise, timeoutPromise]);
+                            if (uploadError) {
+                                console.error('❌ File upload error:', uploadError);
+                                alert(`Error uploading file: ${uploadError.message}`);
+                            } else {
+                                const { data: { publicUrl } } = supabase.storage.from('product-files').getPublicUrl(fileName);
+                                const { error: dbError } = await supabase.from('product_files').insert({
+                                    product_id: savedProduct.id,
+                                    file_url: publicUrl,
+                                    file_name: digitalFile.name,
+                                    file_size: digitalFile.size,
+                                    file_type: digitalFile.type
+                                });
+                                if (dbError) console.error('❌ File DB error:', dbError);
+                            }
+                        } catch (error) {
+                            console.error('❌ Upload failed:', error);
+                            alert(`Upload failed: ${error.message}\n\nTry:\n1. Smaller file size\n2. Better internet connection\n3. Check Supabase storage settings`);
+                            throw error;
+                        }
+                    }
+                }
+                
+                alert(isUpdate ? 'Product updated successfully!' : 'Product added successfully!');
+                $('#addProductModal').modal('hide');
+                this.reset();
+                delete this.dataset.productId;
+                
+                // Reset modal to add mode
+                document.querySelector('#addProductModal .modal-title').innerHTML = '<i class="fas fa-plus-circle"></i> Add New Product';
+                document.getElementById('submitProduct').innerHTML = '<i class="fas fa-save"></i> Save Product';
+                document.getElementById('productFile').setAttribute('required', 'required');
+                
+                // Clear existing file displays
+                document.getElementById('existingImages').innerHTML = '';
+                document.getElementById('existingVideo').innerHTML = '';
+                document.getElementById('existingFile').innerHTML = '';
+                
+                loadProducts();
+                
+            } catch (error) {
+                console.error('Error saving product:', error);
+                alert('Error saving product: ' + error.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-save"></i> ' + (isUpdate ? 'Update Product' : 'Save Product');
+            }
+        });
+        
+        // Reset form state before showing the modal for a new product
+        $('#addProductModal').on('show.bs.modal', function (event) {
+            // The 'relatedTarget' is the button that was clicked to open the modal.
+            // It will be defined when clicking 'Add New Product', but undefined when calling .modal('show') from 'editProduct'.
+            const isAddAction = event.relatedTarget !== undefined;
+
+            if (isAddAction) {
+                // This is an 'Add New' action, so reset the form completely.
+                const form = document.getElementById('addProductForm');
+                form.reset();
+                delete form.dataset.productId;
+
+                document.querySelector('#addProductModal .modal-title').innerHTML = '<i class="fas fa-plus-circle"></i> Add New Product';
+                document.getElementById('submitProduct').innerHTML = '<i class="fas fa-save"></i> Save Product';
+
+                // Clear all previews and file lists
+                document.getElementById('imagePreview').innerHTML = '';
+                document.getElementById('existingImages').innerHTML = '';
+                document.getElementById('existingFile').innerHTML = '';
+                document.getElementById('existingVideo').innerHTML = '';
+                document.getElementById('existingBundleFiles').innerHTML = '';
+
+                // Reset the file input holder
+                selectedFiles = new DataTransfer();
+                document.getElementById('productImages').files = selectedFiles.files;
+            }
+            // If it's an 'Edit' action (isAddAction is false), do nothing and let the editProduct function populate the form.
+        });
+
+        // Reset form when modal closes
+        $('#addProductModal').on('hidden.bs.modal', function() {
+            // Force remove any lingering backdrops to prevent UI freeze
+            $('.modal-backdrop').remove();
+            $('body').removeClass('modal-open');
+            $('body').css('padding-right', '');
+            document.getElementById('addProductForm').reset();
+            delete document.getElementById('addProductForm').dataset.productId;
+            document.querySelector('#addProductModal .modal-title').innerHTML = '<i class="fas fa-plus-circle"></i> Add New Product';
+            document.getElementById('submitProduct').innerHTML = '<i class="fas fa-save"></i> Save Product';
+            
+            // Reset image selection
+            selectedFiles = new DataTransfer();
+            document.getElementById('productImages').files = selectedFiles.files;
+            document.getElementById('imagePreview').innerHTML = '';
+            
+            // Remove existing images/files display
+            document.querySelectorAll('.existing-images').forEach(el => el.remove());
+            // Reset membership fields
+            document.getElementById('productIsExclusive').checked = false;
+            document.getElementById('exclusiveTierSelect').value = '';
+            document.getElementById('productIsBundle').checked = false;
+            document.getElementById('grantsTierSelect').value = '';
+            document.getElementById('grantsDurationDays').value = '';
+        });
+        
+        // File size indicator
+        document.getElementById('productFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const fileSizeDiv = document.getElementById('fileSize');
+            
+            if (file) {
+                const sizeMB = (file.size / 1024 / 1024).toFixed(2);
+                const maxSize = 500;
+                
+                if (sizeMB > maxSize) {
+                    fileSizeDiv.innerHTML = `<span style="color: #e74c3c;"><i class="fas fa-exclamation-triangle"></i> File too large: ${sizeMB}MB (max ${maxSize}MB)</span>`;
+                    e.target.value = ''; // Clear selection
+                } else if (sizeMB > 100) {
+                    fileSizeDiv.innerHTML = `<span style="color: #f39c12;"><i class="fas fa-info-circle"></i> Large file: ${sizeMB}MB - upload may take a while</span>`;
+                } else {
+                    fileSizeDiv.innerHTML = `<span style="color: #27ae60;"><i class="fas fa-check-circle"></i> File size: ${sizeMB}MB</span>`;
+                }
+            } else {
+                fileSizeDiv.innerHTML = '';
+            }
+        });
+
+        // Bundle files indicator and toggle
+        document.addEventListener('change', function(ev){
+            if (ev.target && ev.target.id === 'productIsBundle'){
+                try { syncBundleUI(); } catch(_){ }
+            }
+        });
+        (function(){
+          const bf = document.getElementById('bundleFiles');
+          if (bf){
+            bf.addEventListener('change', function(e){
+              const files = e.target.files || [];
+              const div = document.getElementById('bundleFilesInfo');
+              if (!div) return;
+              if (!files.length){ div.innerHTML=''; return; }
+              const total = Array.from(files).reduce((s,f)=> s + (f.size||0), 0);
+              const list = Array.from(files).slice(0, 10).map(f=>`${f.name} (${(f.size/1024/1024).toFixed(2)}MB)`).join('<br>');
+              const ok = files.length >= 2;
+              div.innerHTML = `<span style="color:${ok?'#155724':'#856404'}">${files.length} file(s), total ${(total/1024/1024).toFixed(2)}MB ${ok?'':'- select at least 2 for bundle'}</span>` +
+                              `<div style="margin-top:6px;max-height:140px;overflow:auto;border:1px dashed #ddd;padding:6px;">${list}${files.length>10?'<br>...':''}</div>`;
+            });
+          }
+        })();
+
+        // Show/hide bundle UI and adjust required attributes
+        function syncBundleUI(){
+            const isBundle = document.getElementById('productIsBundle').checked;
+            const group = document.getElementById('bundleFilesGroup');
+            const pf = document.getElementById('productFile');
+            const bf = document.getElementById('bundleFiles');
+            const isUpdate = !!document.getElementById('addProductForm').dataset.productId;
+            if (group) group.style.display = isBundle ? 'block' : 'none';
+            if (isBundle){
+                if (pf) pf.removeAttribute('required');
+                if (bf) { if (!isUpdate) bf.setAttribute('required','required'); else bf.removeAttribute('required'); }
+            } else {
+                if (bf) bf.removeAttribute('required');
+                if (pf) { if (!isUpdate) pf.setAttribute('required','required'); else pf.removeAttribute('required'); }
+            }
+        }
+        
+        // Custom image upload with DataTransfer API
+        let selectedFiles = new DataTransfer();
+        const maxImages = 10;
+        
+        // Upload area click handler
+        document.getElementById('uploadArea').addEventListener('click', function(e) {
+            if (e.target.tagName !== 'BUTTON' && e.target.closest('button')) {
+                return; // Let button handle its own click
+            }
+            document.getElementById('productImages').click();
+        });
+        
+        // Button click handler
+        document.querySelector('#uploadArea button').addEventListener('click', function(e) {
+            e.stopPropagation();
+            document.getElementById('productImages').click();
+        });
+        
+        // Drag & drop handlers
+        const uploadArea = document.getElementById('uploadArea');
+        
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#a8741a';
+            this.style.background = '#fff8e1';
+        });
+        
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#ddd';
+            this.style.background = '#f8f9fa';
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '#ddd';
+            this.style.background = '#f8f9fa';
+            
+            const files = e.dataTransfer.files;
+            handleFileSelection(files);
+        });
+        
+        // File input change handler
+        document.getElementById('productImages').addEventListener('change', function(e) {
+            handleFileSelection(e.target.files);
+        });
+        
+        function handleFileSelection(newFiles) {
+            // Add new files to existing selection
+            for (let i = 0; i < newFiles.length; i++) {
+                if (selectedFiles.files.length >= maxImages) {
+                    alert(`Maximum ${maxImages} images allowed. Remaining files ignored.`);
+                    break;
+                }
+                
+                // Check if file is image
+                if (!newFiles[i].type.startsWith('image/')) {
+                    alert(`"${newFiles[i].name}" is not an image file. Skipped.`);
+                    continue;
+                }
+                
+                selectedFiles.items.add(newFiles[i]);
+            }
+            
+            // Update file input with combined files
+            document.getElementById('productImages').files = selectedFiles.files;
+            
+            // Update preview
+            updateImagePreview();
+        }
+        
+        function updateImagePreview() {
+            const previewDiv = document.getElementById('imagePreview');
+            previewDiv.innerHTML = '';
+            
+            const files = selectedFiles.files;
+            
+            if (files.length === 0) {
+                return;
+            }
+            
+            // Show counter
+            const counterHtml = `
+                <div style="width: 100%; padding: 10px; background: ${files.length >= maxImages ? '#fff3cd' : '#d4edda'}; 
+                            border-radius: 5px; margin-bottom: 10px; border: 1px solid ${files.length >= maxImages ? '#ffc107' : '#28a745'};">
+                    <strong style="color: ${files.length >= maxImages ? '#856404' : '#155724'};">
+                        <i class="fas fa-images"></i> ${files.length} image${files.length > 1 ? 's' : ''} selected
+                        ${files.length >= maxImages ? ' (Maximum reached)' : ''}
+                    </strong>
+                </div>
+            `;
+            previewDiv.innerHTML = counterHtml;
+            
+            // Show thumbnails with remove buttons
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    const imgDiv = document.createElement('div');
+                    imgDiv.style.cssText = 'position: relative; width: 100px; height: 100px; border: 2px solid #ddd; border-radius: 5px; overflow: hidden;';
+                    imgDiv.dataset.index = i;
+                    
+                    const badge = i === 0 ? 
+                        '<div style="position: absolute; top: 5px; left: 5px; background: #28a745; color: white; padding: 2px 8px; border-radius: 3px; font-size: 10px; font-weight: bold; z-index: 2;">THUMBNAIL</div>' : 
+                        '';
+                    
+                    imgDiv.innerHTML = `
+                        ${badge}
+                        <img src="${event.target.result}" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div style="position:absolute; top: 5px; left: 5px; display:flex; gap:4px; z-index:3;">
+                          <button type="button" onclick="movePreviewImage(${i}, -1)" title="Move left" style="background:#6c757d;color:#fff;border:none;border-radius:3px;width:20px;height:20px;line-height:20px;padding:0;font-size:12px;">◄</button>
+                          <button type="button" onclick="movePreviewImage(${i}, 1)" title="Move right" style="background:#6c757d;color:#fff;border:none;border-radius:3px;width:20px;height:20px;line-height:20px;padding:0;font-size:12px;">►</button>
+                        </div>
+                        ${i !== 0 ? `<button type="button" onclick="setPreviewAsThumbnail(${i})" title="Set as first" style="position:absolute; bottom: 4px; left: 4px; background:#343a40;color:#fff;border:none;border-radius:10px;padding:2px 6px;font-size:10px;z-index:3;">Set #1</button>` : ''}
+                        <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); color: white; padding: 2px 5px; font-size: 10px; text-align: center;">
+                            ${i + 1}
+                        </div>
+                        <button type="button" onclick="removeImage(${i})" style="position: absolute; top: 5px; right: 5px; background: #e74c3c; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-size: 14px; line-height: 1; z-index: 3; display: flex; align-items: center; justify-content: center;">
+                            ×
+                        </button>
+                    `;
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // Remove image function
+        window.removeImage = function(index) {
+            // Create new DataTransfer without the removed file
+            const newFiles = new DataTransfer();
+            const files = selectedFiles.files;
+            for (let i = 0; i < files.length; i++) {
+                if (i !== index) {
+                    newFiles.items.add(files[i]);
+                }
+            }
+            
+            selectedFiles = newFiles;
+            document.getElementById('productImages').files = selectedFiles.files;
+            updateImagePreview();
+        };
+        
+        // Reorder selected images in preview
+        window.movePreviewImage = function(index, dir){
+            const files = Array.from(selectedFiles.files);
+            const to = index + (dir < 0 ? -1 : 1);
+            if (to < 0 || to >= files.length) return;
+            const tmp = files[index];
+            files[index] = files[to];
+            files[to] = tmp;
+            const dt = new DataTransfer();
+            files.forEach(f => dt.items.add(f));
+            selectedFiles = dt;
+            document.getElementById('productImages').files = selectedFiles.files;
+            updateImagePreview();
+        };
+
+        // Set selected image as first/thumbnail in preview
+        window.setPreviewAsThumbnail = function(index){
+            const files = Array.from(selectedFiles.files);
+            if (index <= 0 || index >= files.length) return;
+            const [f] = files.splice(index,1);
+            files.unshift(f);
+            const dt = new DataTransfer();
+            files.forEach(file => dt.items.add(file));
+            selectedFiles = dt;
+            document.getElementById('productImages').files = selectedFiles.files;
+            updateImagePreview();
+        };
+        
+        // Initialize
+        loadCategories();
+        loadMembershipTiers();
+        loadProducts();
+    </script>
+</body>
+</html>

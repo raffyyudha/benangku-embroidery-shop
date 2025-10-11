@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Post - Embroprime</title>
+    <link rel="shortcut icon" type="image/png" href="./cdn/shop/files/logo1.png">
+    
+    <!-- CSS -->
+    <link href="./cdn/shop/t/25/assets/bootstrap.min.css" rel="stylesheet">
+    <link href="./cdn/shop/t/25/assets/font-awesome.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #ffffff;
+            color: #111;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+        }
+        
+        .blog-header { background:#fff; padding: 64px 20px 28px; text-align:center; border-bottom:1px solid #eee; }
+        
+        .blog-header h1 { font-size: 44px; font-weight: 800; margin-bottom: 12px; color:#111; }
+        
+        .blog-meta { display:flex; justify-content:center; gap:30px; flex-wrap:wrap; color:#6b7280; font-size:14px; }
+        .blog-meta span { display: flex; align-items: center; gap: 8px; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        .content-wrapper { display: grid; grid-template-columns: minmax(0, 760px) 320px; gap: 30px; justify-content: center; }
+        @media (max-width: 1100px){ .content-wrapper { grid-template-columns: 1fr; } }
+
+        .featured-image {
+            width: 100%;
+            height: 480px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        /* Article */
+        .blog-content { background:#fff; padding: 36px; border-radius: 14px; border: 1px solid #eee; }
+        .prose { color:#333; font-size:17px; line-height:1.9; }
+        .prose p { margin: 1em 0; }
+        .prose h2 { color:#111; font-size:28px; margin: 1.6em 0 .6em; font-weight:800; }
+        .prose h3 { color:#111; font-size:22px; margin: 1.3em 0 .6em; font-weight:800; }
+        .prose ul, .prose ol { margin: .8em 0 .8em 1.25em; }
+        .prose blockquote { border-left:4px solid #111; padding-left:14px; color:#555; margin: 1.2em 0; }
+        .prose img { max-width:100%; border-radius:10px; }
+        .prose pre { background:#f6f8fa; color:#111; padding:14px; border-radius:8px; overflow:auto; }
+
+        .blog-content p { margin-bottom: 20px; font-size: 16px; line-height: 1.8; color: #333; }
+        
+        .sidebar-card { background:#fff; border:1px solid #eee; border-radius:12px; padding:18px; margin-bottom:18px; }
+        
+        .share-btn { display:inline-flex; align-items:center; gap:8px; background:#f5f6f8; border:1px solid #e5e7eb; color:#111; padding:8px 12px; border-radius:8px; margin-right:8px; text-decoration:none; }
+        
+        .mini-card {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .mini-card img {
+            width: 80px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .chip { display:inline-block; background:#f5f6f8; border:1px solid #e5e7eb; color:#111; padding:6px 10px; border-radius:999px; font-size:12px; margin:4px 6px 0 0; }
+        .back-btn { display:inline-block; color:#0d6efd; text-decoration:none; font-weight:700; margin-bottom:16px; }
+        .back-btn:hover { text-decoration:underline; }
+
+        /* Reading progress */
+        .read-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: #0d6efd; z-index: 2000; transition: width .1s linear; }
+        /* Prev/Next nav */
+        .nav-article { background:#fff; border:1px solid #eee; border-radius:12px; padding:16px; margin-top:16px; }
+    </style>
+    
+    <!-- Dark theme overrides for Blog Detail -->
+    <style id="blog-detail-dark-overrides">
+        body { background:#0e0e0e; color:#e7e7e7; }
+        a { color:#d4af37; }
+        .blog-header { background:#0e0e0e; border-bottom:1px solid #222; }
+        .blog-header h1 { color:#ffffff; }
+        .blog-meta { color:#9aa0a6; }
+        .featured-image { box-shadow:none; }
+        .blog-content { background:#151515; border:1px solid #242424; }
+        .prose { color:#dcdcdc; }
+        .prose h2, .prose h3 { color:#ffffff; }
+        .prose blockquote { border-left-color:#d4af37; color:#bbbbbb; }
+        .prose pre { background:#0f1115; color:#e7e7e7; }
+        .sidebar-card { background:#151515; border:1px solid #242424; }
+        .share-btn { background:#1a1a1a; border-color:#2e2e2e; color:#e7e7e7; }
+        .chip { background:#1a1a1a; border-color:#2e2e2e; color:#e7e7e7; }
+        .back-btn { color:#d4af37; }
+        .read-progress { background:#d4af37; }
+        .nav-article { background:#151515; border:1px solid #242424; }
+        #relatedPosts { background:#1a1a1a !important; border-color:#2a2a2a !important; }
+        #relatedPosts a { color:#e7e7e7; }
+    </style>
+    <link rel="stylesheet" href="css/watermark.css">
+    <link rel="stylesheet" href="css/global-styles.css">
+</head>
+<body>
+    <div id="readProgress" class="read-progress"></div>
+    <div id="loadingState" class="loading">
+        <i class="fas fa-spinner fa-spin"></i>
+        <p style="margin-top: 20px; color: #999;">Loading blog post...</p>
+    </div>
+    
+    <div id="blogContent" style="display: none;">
+        <div class="blog-header">
+            <h1 id="blogTitle"></h1>
+            <div class="blog-meta">
+                <span><i class="fa fa-calendar"></i> <span id="blogDate"></span></span>
+                <span><i class="fa fa-user"></i> <span id="blogAuthor">Admin</span></span>
+            </div>
+        </div>
+        
+        <div class="container">
+            <a href="blogs.html" class="back-btn"><i class="fa fa-arrow-left"></i> Back to Blog</a>
+            <div class="content-wrapper">
+                <div>
+                    <img id="featuredImage" class="featured-image" alt="Blog Post">
+                    <div class="blog-content">
+                        <div id="blogTags" style="margin-bottom:14px;"></div>
+                        <div id="blogContentText" class="prose"></div>
+                    </div>
+                    <div class="nav-article" id="prevNext" style="display:none;"></div>
+                    <div class="content-card" id="relatedPosts" style="background:#2a2a2a; border:2px solid #3a3a3a; border-radius:12px; padding:18px; display:none;"></div>
+                </div>
+                <aside>
+                    <div class="sidebar-card">
+                        <div style="font-weight:700; margin-bottom:8px;">Share</div>
+                        <div>
+                            <a class="share-btn" id="shareTwitter"><i class="fab fa-twitter"></i> Twitter</a>
+                            <a class="share-btn" id="shareFacebook"><i class="fab fa-facebook"></i> Facebook</a>
+                            <a class="share-btn" id="shareCopy"><i class="fa fa-link"></i> Copy</a>
+                        </div>
+                    </div>
+                    <div class="sidebar-card">
+                        <div style="font-weight:700; margin-bottom:8px;">Contents</div>
+                        <div id="tocList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    </div>
+                    <div class="sidebar-card">
+                        <div style="font-weight:700; margin-bottom:8px;">Recent Posts</div>
+                        <div id="blog-posts-sidebar"></div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/supabase-config.js"></script>
+    <script src="./js/load-blogs-sidebar.js"></script>
+    
+    <script>
+        async function loadBlogPost() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const slug = urlParams.get('slug');
+                if (!slug) throw new Error('No blog slug provided');
+                
+                const { data: blog, error } = await supabase
+                    .from('blogs')
+                    .select('*')
+                    .eq('slug', slug)
+                    .eq('status', 'published')
+                    .single();
+                if (error || !blog) throw error || new Error('Blog post not found');
+                
+                document.getElementById('blogTitle').textContent = blog.title;
+                document.getElementById('blogDate').textContent = new Date(blog.published_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                document.getElementById('featuredImage').src = blog.featured_image || 'https://via.placeholder.com/1200x480?text=Blog+Post';
+                document.getElementById('blogContentText').innerHTML = blog.content || '';
+                buildTOC();
+                initProgressBar();
+                
+                // Tags
+                try {
+                    const { data: tags } = await supabase.from('blog_tags').select('tag').eq('blog_id', blog.id);
+                    const wrap = document.getElementById('blogTags');
+                    if (Array.isArray(tags) && tags.length) wrap.innerHTML = tags.map(t => `<span class="chip">#${t.tag}</span>`).join('');
+                } catch (_) {}
+                
+                // Share
+                const url = window.location.href;
+                document.getElementById('shareTwitter').href = `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(blog.title)}`;
+                document.getElementById('shareFacebook').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+                document.getElementById('shareCopy').onclick = (e)=>{ e.preventDefault(); navigator.clipboard.writeText(url).then(()=>alert('Link copied')); };
+                
+                // Related posts
+                try{
+                    const { data: rel } = await supabase
+                        .from('blogs')
+                        .select('id,title,slug,featured_image,published_at')
+                        .neq('id', blog.id)
+                        .eq('status','published')
+                        .order('published_at', { ascending:false })
+                        .limit(3);
+                    if (Array.isArray(rel) && rel.length){
+                        const box = document.getElementById('relatedPosts');
+                        box.style.display = 'block';
+                        box.innerHTML = '<div style="font-weight:700; margin-bottom:10px;">Related Posts</div>' + rel.map(r=>{
+                            const d = r.published_at ? new Date(r.published_at).toLocaleDateString() : '';
+                            const img = r.featured_image || 'https://via.placeholder.com/160x120?text=Blog';
+                            return `<a class=\"mini-card\" href=\"blog-detail.html?slug=${r.slug}\"><img src=\"${img}\" alt=\"${r.title}\"><div><div style=\\"font-weight:600;color:#111;\\">${r.title}</div><div style=\\"font-size:12px;color:#6b7280;\\">${d}</div></div></a>`;
+                        }).join('');
+                    }
+                }catch(_){ }
+
+                // Prev / Next
+                try{
+                    const publishedAt = blog.published_at || blog.created_at;
+                    const prevQ = supabase.from('blogs')
+                        .select('title,slug,published_at')
+                        .lt('published_at', publishedAt)
+                        .eq('status','published')
+                        .order('published_at', { ascending:false })
+                        .limit(1);
+                    const nextQ = supabase.from('blogs')
+                        .select('title,slug,published_at')
+                        .gt('published_at', publishedAt)
+                        .eq('status','published')
+                        .order('published_at', { ascending:true })
+                        .limit(1);
+                    const [prevRes, nextRes] = await Promise.all([prevQ, nextQ]);
+                    const prev = (prevRes.data||[])[0];
+                    const next = (nextRes.data||[])[0];
+                    if (prev || next){
+                        const nav = document.getElementById('prevNext');
+                        nav.style.display = 'block';
+                        nav.innerHTML = `
+                          <div style="display:flex; justify-content:space-between; gap:12px;">
+                            <div>${prev ? `<a href="blog-detail.html?slug=${prev.slug}" style="text-decoration:none; color:#0d6efd;">← ${escapeHtml(prev.title)}</a>` : ''}</div>
+                            <div style="margin-left:auto;">${next ? `<a href="blog-detail.html?slug=${next.slug}" style="text-decoration:none; color:#0d6efd;">${escapeHtml(next.title)} →</a>` : ''}</div>
+                          </div>`;
+                    }
+                }catch(_){ }
+                
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('blogContent').style.display = 'block';
+            } catch (error) {
+                console.error('Error loading blog post:', error);
+                document.getElementById('loadingState').innerHTML = `
+                    <i class=\"fas fa-exclamation-triangle\" style=\"color: #e74c3c;\"></i>
+                    <p style=\"margin-top: 20px; color: #e74c3c;\">Blog post not found</p>
+                    <a href=\"blogs.html\" class=\"back-btn\" style=\"margin-top: 20px; display: inline-block;\">Back to Blog</a>
+                `;
+            }
+        }
+        
+        loadBlogPost();
+
+        // Helpers: TOC + Progress
+        function slugify(str=''){
+            return String(str).toLowerCase().trim()
+              .replace(/[^a-z0-9\s-]/g,'')
+              .replace(/\s+/g,'-')
+              .replace(/-+/g,'-')
+              .substring(0,80);
+        }
+        function escapeHtml(s=''){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+        function buildTOC(){
+            const root = document.getElementById('blogContentText'); if(!root) return;
+            const headings = root.querySelectorAll('h2, h3');
+            const toc = document.getElementById('tocList'); if(!toc) return;
+            const items = [];
+            headings.forEach(h=>{
+                if(!h.id){ h.id = slugify(h.textContent||'section'); }
+                const level = h.tagName.toLowerCase();
+                items.push(`<a href="#${h.id}" style="color:#111; text-decoration:none; ${level==='h3'?'margin-left:12px;':''}">${escapeHtml(h.textContent||'')}</a>`);
+            });
+            toc.innerHTML = items.join('');
+            toc.querySelectorAll('a').forEach(a=>{
+                a.addEventListener('click', (e)=>{
+                    e.preventDefault();
+                    const id = a.getAttribute('href').slice(1);
+                    const el = document.getElementById(id);
+                    if(el){ el.scrollIntoView({ behavior:'smooth', block:'start'}); }
+                });
+            });
+        }
+        function initProgressBar(){
+            const bar = document.getElementById('readProgress');
+            const article = document.querySelector('.blog-content');
+            if(!bar || !article) return;
+            const onScroll = ()=>{
+                const rect = article.getBoundingClientRect();
+                const viewH = window.innerHeight || document.documentElement.clientHeight;
+                const total = Math.max(1, rect.height - viewH);
+                const read = Math.min(total, Math.max(0, -rect.top));
+                const pct = Math.max(0, Math.min(1, read/total));
+                bar.style.width = (pct*100).toFixed(2)+'%';
+            };
+            window.addEventListener('scroll', onScroll, { passive:true });
+            window.addEventListener('resize', onScroll);
+            onScroll();
+        }
+    </script>
+</body>
+</html>

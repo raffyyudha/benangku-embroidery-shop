@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weglot Integration Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .test-container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .status { padding: 15px; margin: 20px 0; border-radius: 5px; font-weight: bold; text-align: center; }
+        .success { background: #d4edda; color: #155724; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .test-content { margin: 30px 0; padding: 20px; background: #f8f9fa; border-radius: 5px; }
+        .weglot-switcher { margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🌍 Weglot Multilanguage Plugin Test</h1>
+
+        <div id="status" class="status info">
+            🔄 Loading Weglot plugin...
+        </div>
+
+        <div class="test-content">
+            <h2>🛒 E-commerce Content Test</h2>
+            <p><strong>Home</strong> | <strong>Shop</strong> | <strong>About</strong> | <strong>Contact</strong> | <strong>Cart</strong> | <strong>Account</strong></p>
+            <p><strong>Add to Cart</strong> | <strong>Buy Now</strong> | <strong>View Details</strong> | <strong>Price</strong> | <strong>Description</strong></p>
+            <p><strong>Search</strong> | <strong>Categories</strong> | <strong>Featured Products</strong> | <strong>Newsletter</strong></p>
+
+            <button>Add to Cart</button>
+            <button>Buy Now</button>
+            <button>Submit</button>
+            <button>Cancel</button>
+        </div>
+
+        <div class="test-content">
+            <h2>📝 Form Elements</h2>
+            <input type="text" placeholder="Search products..." style="padding: 10px; margin: 5px;" />
+            <input type="text" placeholder="Your Name" style="padding: 10px; margin: 5px;" />
+            <input type="email" placeholder="Your Email" style="padding: 10px; margin: 5px;" />
+        </div>
+
+        <div class="test-content">
+            <h2>🧭 Navigation</h2>
+            <nav style="background: #007bff; color: white; padding: 15px; border-radius: 5px;">
+                <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Home</a> |
+                <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Shop</a> |
+                <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">About</a> |
+                <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Contact</a> |
+                <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Cart</a> |
+                <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Account</a>
+            </nav>
+        </div>
+
+        <!-- Weglot Language Switcher -->
+        <div class="weglot-switcher">
+            <h3>🌐 Language Switcher:</h3>
+            <div id="weglot-switcher"></div>
+        </div>
+    </div>
+
+    <!-- Weglot Script -->
+    <script type="text/javascript">
+        !function(w,e,g,l,o,t){
+            w[g]=w[g]||function(){(w[g].q=w[g].q||[]).push(arguments)};
+            o=e.createElement(l);o.async=1;o.src=t;e.head.appendChild(o);
+        }(window,document,'Weglot','script','https://cdn.weglot.com/weglot.min.js');
+
+        Weglot.init({
+            api_key: 'wg_your_api_key_here', // GANTI DENGAN API KEY ANDA
+            originalLanguage: 'en',
+            destinationLanguages: ['de', 'fr'],
+            autoSwitch: false, // Auto-detect berdasarkan browser language
+            hideSwitcher: false, // Tampilkan language switcher
+            waitTransition: true,
+            translateSearch: true
+        });
+
+        // Callback ketika translation selesai
+        Weglot.on('languageChanged', function(newLanguage, previousLanguage) {
+            document.getElementById('status').textContent = '✅ Language changed to: ' + newLanguage.toUpperCase();
+            document.getElementById('status').className = 'status success';
+        });
+
+        // Callback ketika Weglot siap
+        Weglot.on('initialized', function() {
+            document.getElementById('status').textContent = '✅ Weglot plugin loaded successfully!';
+            document.getElementById('status').className = 'status success';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Categories - Admin</title>
+  <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; background:#f5f6fa; }
+    .sidebar { position:fixed; top:0; left:0; height:100vh; width:260px; background:linear-gradient(135deg,#2c3e50,#34495e); color:#fff; overflow-y:auto; z-index:1000; box-shadow:4px 0 10px rgba(0,0,0,0.1); }
+    .sidebar-header { padding:25px 20px; background:rgba(0,0,0,0.2); border-bottom:1px solid rgba(255,255,255,0.1); }
+    .sidebar-header h3 { margin:0; color:#d4af37; font-weight:700; }
+    .sidebar-menu { list-style:none; padding:20px 0; }
+    .sidebar-menu a { display:flex; align-items:center; padding:15px 20px; color:rgba(255,255,255,0.85); text-decoration:none; border-left:3px solid transparent; }
+    .sidebar-menu a:hover, .sidebar-menu a.active { background:rgba(255,255,255,0.1); color:#fff; border-left-color:#d4af37; }
+    .sidebar-menu a i { width:25px; margin-right:12px; text-align:center; }
+    .main-content { margin-left:260px; padding:30px; }
+    .top-bar { background:#fff; padding:20px 30px; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.08); margin-bottom:30px; display:flex; justify-content:space-between; align-items:center; }
+    .content-card { background:#fff; padding:25px; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+    .modal-header { background: linear-gradient(135deg, #a8741a, #d4af37); color:#fff; }
+    .badge-note { display:inline-block; background:#fff8e1; color:#856404; padding:6px 10px; border-radius:6px; border:1px solid #ffe8a1; font-size:12px; }
+  </style>
+    <link rel="stylesheet" href="../css/watermark.css">
+    <link rel="stylesheet" href="../css/global-styles.css">
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h3><i class="fas fa-crown"></i> EMBROPRIME</h3>
+      <p>Admin Dashboard</p>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a href="dashboard.html"><i class="fas fa-th-large"></i> Dashboard</a></li>
+      <li><a href="products.html"><i class="fas fa-box"></i> Products</a></li>
+      <li><a href="orders.html"><i class="fas fa-shopping-cart"></i> Orders</a></li>
+      <li><a href="blogs.html"><i class="fas fa-blog"></i> Blogs</a></li>
+      <li><a href="customers.html"><i class="fas fa-users"></i> Customers</a></li>
+      <li><a href="categories.html" class="active"><i class="fas fa-tags"></i> Categories</a></li>
+      <li><a href="coupons.html"><i class="fas fa-ticket-alt"></i> Coupons</a></li>
+      <li><a href="reviews.html"><i class="fas fa-star"></i> Reviews</a></li>
+      <li><a href="analytics.html"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+      <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+      <li><a href="../index.html"><i class="fas fa-arrow-left"></i> Back to Site</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <div class="top-bar">
+      <h1><i class="fas fa-tags"></i> Categories</h1>
+      <div>
+        <a href="../index.html" class="btn btn-outline-secondary btn-sm" style="margin-right:10px;"><i class="fas fa-arrow-left"></i> Back to Site</a>
+        <input id="searchInput" class="form-control" placeholder="Search name or slug" style="width:260px; display:inline-block; margin-right:10px;" />
+        <button class="btn-primary-custom" onclick="loadCategories()" title="Refresh list"><i class="fas fa-sync"></i> Refresh</button>
+        <button class="btn-primary-custom" style="margin-left:8px;" onclick="openAddModal()"><i class="fas fa-plus"></i> Add Category</button>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <div id="categoriesList">
+        <div style="text-align:center; padding:40px; color:#7f8c8d;">
+          <i class="fas fa-spinner fa-spin" style="font-size:28px;"></i>
+          <div style="margin-top:10px;">Loading categories...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- jQuery & Bootstrap JS for modal -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+  <script src="../js/supabase-config.js"></script>
+  <script>
+    let allCategories = [];
+    let editingCategoryId = null;
+
+    async function checkAdmin(){
+      const user = await EmbropAuth.getCurrentUser();
+      if(!user){ window.location.href = '../index.html'; return false; }
+      const { data: profile } = await supabase.from('profiles').select('is_admin').eq('id', user.id).single();
+      if(!profile || !profile.is_admin){ alert('Access denied. Admin only!'); window.location.href='../index.html'; return false; }
+      return true;
+    }
+
+    async function loadCategories(){
+      try{
+        let categories = [];
+        const { data: catsAgg, error: aggErr } = await supabase
+          .from('categories')
+          .select('id, name, slug, created_at, products(count)')
+          .order('name');
+        if(!aggErr && Array.isArray(catsAgg)){
+          categories = catsAgg.map(c=>({ id:c.id, name:c.name, slug:c.slug, created_at:c.created_at, count: (Array.isArray(c.products)&&c.products.length? (c.products[0].count||0):0) }));
+        } else {
+          const { data: cats, error } = await supabase.from('categories').select('id, name, slug, created_at').order('name');
+          if(error) throw error;
+          const results = await Promise.all(cats.map(async c=>{
+            const { count } = await supabase.from('products').select('*',{ count:'exact', head:true }).eq('category_id', c.id);
+            return { id:c.id, name:c.name, slug:c.slug, created_at:c.created_at, count: count||0 };
+          }));
+          categories = results;
+        }
+        allCategories = categories;
+        renderCategories(allCategories);
+      }catch(e){
+        console.error('Load categories error:', e);
+        document.getElementById('categoriesList').innerHTML = '<p style="color:#e74c3c;">Error loading categories</p>';
+      }
+    }
+
+    function renderCategories(rows){
+      if(!rows.length){ document.getElementById('categoriesList').innerHTML = '<p style="text-align:center; color:#7f8c8d; padding:30px;">No categories</p>'; return; }
+      const html = [`<div class="table-responsive"><table class="table table-custom"><thead><tr>
+        <th>#</th><th>Name</th><th>Slug</th><th>Products</th><th>Created</th><th>Actions</th>
+      </tr></thead><tbody>`,
+      ...rows.map((r,i)=>`<tr>
+        <td>${i+1}</td>
+        <td>${escapeHtml(r.name)}</td>
+        <td><code>${escapeHtml(r.slug)}</code></td>
+        <td>${r.count||0}</td>
+        <td>${r.created_at? new Date(r.created_at).toLocaleDateString(): '-'}</td>
+        <td>
+          <button class="btn btn-sm btn-primary" style="background:#a8741a;border:none;" onclick="openEditModal(${r.id})"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-sm btn-danger" onclick="deleteCategory(${r.id}, ${r.count||0})"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>`),
+      `</tbody></table></div>`].join('');
+      document.getElementById('categoriesList').innerHTML = html;
+    }
+
+    document.getElementById('searchInput').addEventListener('input', ()=>{
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = allCategories.filter(c => (c.name||'').toLowerCase().includes(q) || (c.slug||'').toLowerCase().includes(q));
+      renderCategories(filtered);
+    });
+
+    (async function init(){ if(await checkAdmin()){ loadCategories(); } })();
+
+    // ---------- CRUD UI ----------
+    function openAddModal(){
+      editingCategoryId = null;
+      $('#categoryModalTitle').text('Add Category');
+      $('#catName').val('');
+      $('#catSlug').val('');
+      $('#categoryModal').modal('show');
+    }
+
+    async function openEditModal(id){
+      id = Number(id);
+      const row = allCategories.find(c=>Number(c.id)===id);
+      if(!row){ alert('Category not found'); return; }
+      editingCategoryId = id;
+      $('#categoryModalTitle').text('Edit Category');
+      $('#catName').val(row.name||'');
+      $('#catSlug').val(row.slug||'');
+      $('#categoryModal').modal('show');
+    }
+
+    function slugify(str){
+      return String(str||'')
+        .toLowerCase()
+        .normalize('NFD').replace(/\p{Diacritic}/gu,'')
+        .replace(/[^a-z0-9]+/g,'-')
+        .replace(/(^-|-$)/g,'')
+        .substring(0,60);
+    }
+
+    function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+
+    // Auto-generate slug on name input when slug empty or matching old slug pattern
+    document.addEventListener('input', (e)=>{
+      if(e.target && e.target.id==='catName'){
+        const name = e.target.value;
+        const slugEl = document.getElementById('catSlug');
+        if(!slugEl.dataset.touched || slugEl.value.trim()===''){
+          slugEl.value = slugify(name);
+        }
+      }
+      if(e.target && e.target.id==='catSlug'){
+        e.target.dataset.touched = '1';
+        e.target.value = slugify(e.target.value);
+      }
+    });
+
+    async function saveCategory(){
+      const name = document.getElementById('catName').value.trim();
+      let slug = document.getElementById('catSlug').value.trim();
+      if(!name){ alert('Name is required'); return; }
+      slug = slugify(slug || name);
+
+      // Unique slug check
+      let q = supabase.from('categories').select('id').eq('slug', slug).limit(1);
+      const { data: dupe, error: dupeErr } = await q;
+      if(!dupeErr && Array.isArray(dupe) && dupe.length){
+        if(!(editingCategoryId && dupe[0].id === editingCategoryId)){
+          alert('Slug already exists. Please choose another.');
+          return;
+        }
+      }
+
+      try{
+        if(editingCategoryId){
+          const { error } = await supabase
+            .from('categories')
+            .update({ name, slug })
+            .eq('id', editingCategoryId);
+          if(error) throw error;
+        } else {
+          const { error } = await supabase
+            .from('categories')
+            .insert({ name, slug });
+          if(error) throw error;
+        }
+        $('#categoryModal').modal('hide');
+        await loadCategories();
+      }catch(e){
+        console.error('Save category error:', e);
+        alert('Failed to save category: ' + (e.message||e));
+      }
+    }
+
+    async function deleteCategory(id, count){
+      id = Number(id);
+      if(count>0){
+        alert('This category has products. Reassign or remove the products before deleting.');
+        return;
+      }
+      if(!confirm('Delete this category?')) return;
+      try{
+        const { error } = await supabase.from('categories').delete().eq('id', id);
+        if(error) throw error;
+        await loadCategories();
+      }catch(e){
+        console.error('Delete category error:', e);
+        alert('Failed to delete category: ' + (e.message||e));
+      }
+    }
+  </script>
+
+  <!-- Modal: Add/Edit Category -->
+  <div id="categoryModal" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="categoryModalTitle">Add Category</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label><i class="fas fa-tag"></i> Name</label>
+            <input type="text" id="catName" class="form-control" placeholder="e.g., Animals" required>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-link"></i> Slug</label>
+            <input type="text" id="catSlug" class="form-control" placeholder="e.g., animals">
+            <small class="form-text text-muted">Auto-generated from name. You can adjust it.</small>
+          </div>
+          <span class="badge-note"><i class="fas fa-info-circle"></i> Deleting a category with products is not allowed to prevent orphan products.</span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+          <button type="button" class="btn-primary-custom" onclick="saveCategory()"><i class="fas fa-save"></i> Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

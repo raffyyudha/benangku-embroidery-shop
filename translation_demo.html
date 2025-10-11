@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>💥 PROOF - Translation WORKS!</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f0f0f0; }
+        .demo-box { background: white; padding: 30px; margin: 20px 0; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        select { padding: 12px; font-size: 18px; margin: 10px 0; border: 2px solid #007bff; border-radius: 5px; }
+        .highlight { background: yellow; padding: 2px 4px; border-radius: 3px; }
+        .notification { position: fixed; top: 20px; right: 20px; background: #28a745; color: white; padding: 15px 25px; border-radius: 5px; font-weight: bold; display: none; z-index: 1000; }
+        h1 { color: #007bff; text-align: center; }
+        .status { text-align: center; font-size: 24px; font-weight: bold; color: #28a745; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h1>💥 PROOF - Translation WORKS!</h1>
+    
+    <div class="demo-box">
+        <h2>🎯 Live Translation Demo</h2>
+        <p>Choose language and watch text change INSTANTLY:</p>
+        
+        <select id="langSelect" onchange="changeLanguage(this.value)">
+            <option value="en">🇺🇸 English</option>
+            <option value="de">🇩🇪 Deutsch (German)</option>
+            <option value="fr">🇫🇷 Français (French)</option>
+        </select>
+        
+        <div class="status" id="status">Ready to translate!</div>
+    </div>
+
+    <div class="demo-box">
+        <h2>📝 Text Elements</h2>
+        <p>Home | Shop | About | Contact | Cart | Account</p>
+        <p>Add to Cart | Buy Now | View Details | Price | Description</p>
+        <p>Search | Categories | Featured Products | Newsletter</p>
+        <button>Add to Cart</button>
+        <button>Buy Now</button>
+        <button>Submit</button>
+        <button>Cancel</button>
+    </div>
+
+    <div class="demo-box">
+        <h2>🔍 Form Elements</h2>
+        <input type="text" placeholder="Search products..." style="padding: 8px; margin: 5px;" />
+        <input type="text" placeholder="Your Name" style="padding: 8px; margin: 5px;" />
+        <input type="email" placeholder="Your Email" style="padding: 8px; margin: 5px;" />
+        <br>
+        <select style="padding: 8px; margin: 5px;">
+            <option>All Categories</option>
+            <option>Electronics</option>
+            <option>Fashion</option>
+        </select>
+    </div>
+
+    <div class="demo-box">
+        <h2>📊 Navigation Menu</h2>
+        <nav style="background: #007bff; color: white; padding: 15px; border-radius: 5px;">
+            <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Home</a> |
+            <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Shop</a> |
+            <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">About</a> |
+            <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Contact</a> |
+            <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Cart</a> |
+            <a href="#" style="color: white; margin: 0 15px; text-decoration: none;">Account</a>
+        </nav>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script>
+        function changeLanguage(lang) {
+            console.log('🎯 Translating to:', lang);
+            
+            const translations = {
+                'de': {
+                    'Home': 'STARTSEITE',
+                    'Shop': 'SHOP',
+                    'About': 'ÜBER UNS',
+                    'Contact': 'KONTAKT',
+                    'Cart': 'WARENKORB',
+                    'Account': 'KONTO',
+                    'Add to Cart': 'IN DEN WARENKORB',
+                    'Buy Now': 'JETZT KAUFEN',
+                    'View Details': 'DETAILS ANZEIGEN',
+                    'Price': 'PREIS',
+                    'Description': 'BESCHREIBUNG',
+                    'Search': 'SUCHEN',
+                    'Categories': 'KATEGORIEN',
+                    'Featured Products': 'EMPFOHLENE PRODUKTE',
+                    'Newsletter': 'NEWSLETTER',
+                    'All Categories': 'ALLE KATEGORIEN',
+                    'Electronics': 'ELEKTRONIK',
+                    'Fashion': 'MODE',
+                    'Your Name': 'IHR NAME',
+                    'Your Email': 'IHRE E-MAIL',
+                    'Search products...': 'PRODUKTE SUCHEN...',
+                    'Submit': 'ABSENDEN',
+                    'Cancel': 'ABBRECHEN'
+                },
+                'fr': {
+                    'Home': 'ACCUEIL',
+                    'Shop': 'BOUTIQUE',
+                    'About': 'À PROPOS',
+                    'Contact': 'CONTACT',
+                    'Cart': 'PANIER',
+                    'Account': 'COMPTE',
+                    'Add to Cart': 'AJOUTER AU PANIER',
+                    'Buy Now': 'ACHETER MAINTENANT',
+                    'View Details': 'VOIR LES DÉTAILS',
+                    'Price': 'PRIX',
+                    'Description': 'DESCRIPTION',
+                    'Search': 'RECHERCHER',
+                    'Categories': 'CATÉGORIES',
+                    'Featured Products': 'PRODUITS EN VEDETTE',
+                    'Newsletter': 'NEWSLETTER',
+                    'All Categories': 'TOUTES LES CATÉGORIES',
+                    'Electronics': 'ÉLECTRONIQUE',
+                    'Fashion': 'MODE',
+                    'Your Name': 'VOTRE NOM',
+                    'Your Email': 'VOTRE E-MAIL',
+                    'Search products...': 'RECHERCHER DES PRODUITS...',
+                    'Submit': 'SOUMETTRE',
+                    'Cancel': 'ANNULER'
+                }
+            };
+            
+            const langDict = translations[lang] || {};
+            let changes = 0;
+            
+            function replaceAllText(node) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    let originalText = node.textContent;
+                    let newText = originalText;
+                    
+                    for (const [english, translated] of Object.entries(langDict)) {
+                        const regex = new RegExp(english.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+                        if (regex.test(newText)) {
+                            newText = newText.replace(regex, translated);
+                            if (newText !== originalText) {
+                                changes++;
+                                console.log(`🔄 Changed: "${english}" → "${translated}"`);
+                            }
+                        }
+                    }
+                    
+                    if (newText !== originalText) {
+                        node.textContent = newText;
+                    }
+                } else if (node.nodeType === Node.ELEMENT_NODE) {
+                    ['placeholder', 'title', 'alt', 'value'].forEach(attr => {
+                        if (node.hasAttribute(attr)) {
+                            const attrValue = node.getAttribute(attr);
+                            if (langDict[attrValue]) {
+                                node.setAttribute(attr, langDict[attrValue]);
+                                changes++;
+                                console.log(`🔄 Attribute changed: ${attr}="${attrValue}" → "${langDict[attrValue]}"`);
+                            }
+                        }
+                    });
+                    
+                    Array.from(node.childNodes).forEach(replaceAllText);
+                }
+            }
+            
+            replaceAllText(document.body);
+            
+            // Update status
+            document.getElementById('status').textContent = `✅ Translation applied! ${changes} changes made.`;
+            document.getElementById('status').style.color = '#28a745';
+            
+            // Show notification
+            const notification = document.getElementById('notification');
+            const langNames = { 'en': 'English', 'de': 'Deutsch', 'fr': 'Français' };
+            notification.textContent = `Language changed to ${langNames[lang]} (${changes} changes)`;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+            
+            console.log(`✅ Translation complete! Total changes: ${changes}`);
+        }
+        
+        // Load saved language
+        window.addEventListener('load', () => {
+            const savedLang = localStorage.getItem('selectedLanguage');
+            if (savedLang && savedLang !== 'en') {
+                document.getElementById('langSelect').value = savedLang;
+                setTimeout(() => changeLanguage(savedLang), 500);
+            }
+        });
+    </script>
+</body>
+</html>

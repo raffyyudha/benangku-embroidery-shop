@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>Checkout - Embroprime</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body {
+            background: #1a1a1a;
+            color: #fff;
+            font-family: 'Karla', sans-serif;
+        }
+        
+        .checkout-container {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+        
+        .checkout-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .checkout-header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        
+        .checkout-steps {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #666;
+        }
+        
+        .step.active {
+            color: #be9a45;
+        }
+        
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .step.active .step-number {
+            background: #be9a45;
+            color: #000;
+        }
+        
+        .checkout-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 40px;
+        }
+        
+        .cart-items {
+            background: #242424;
+            border-radius: 12px;
+            padding: 30px;
+        }
+        
+        .cart-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid #333;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        /* Quantity & remove controls */
+        .cart-actions { display:flex; align-items:center; gap:12px; margin-left:auto; }
+        .qty-control { display:flex; align-items:center; gap:6px; background:#1f1f1f; border:1px solid #333; border-radius:8px; padding:4px; }
+        .qty-btn { width:28px; height:28px; background:#333; border:1px solid #555; color:#fff; border-radius:6px; line-height:1; }
+        .qty-input { width:56px; background:#333; border:1px solid #555; color:#fff; text-align:center; border-radius:6px; padding:4px 6px; }
+        .remove-btn { background:transparent; border:1px solid #444; color:#bbb; border-radius:8px; padding:6px 10px; }
+        .remove-btn:hover { color:#fff; border-color:#666; }
+        
+        .item-image {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .item-details {
+            flex: 1;
+        }
+        
+        .item-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        
+        .item-price {
+            font-size: 20px;
+            color: #be9a45;
+            font-weight: 700;
+        }
+        
+        .order-summary {
+            background: #242424;
+            border-radius: 12px;
+            padding: 30px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        
+        .summary-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #333;
+        }
+        
+        .summary-row:last-child {
+            border-bottom: none;
+            padding-top: 20px;
+            margin-top: 10px;
+            border-top: 2px solid #be9a45;
+        }
+        
+        .summary-total {
+            font-size: 24px;
+            font-weight: 700;
+            color: #be9a45;
+        }
+        
+        .coupon-section {
+            margin: 20px 0;
+            padding: 20px 0;
+            border-top: 1px solid #333;
+            border-bottom: 1px solid #333;
+        }
+        
+        .coupon-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .coupon-input input {
+            flex: 1;
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            padding: 12px;
+            border-radius: 6px;
+        }
+        
+        .coupon-input button {
+            background: #be9a45;
+            color: #000;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        #paypal-button-container {
+            margin-top: 20px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-cart i {
+            font-size: 64px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 968px) {
+            .checkout-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .order-summary {
+                position: static;
+            }
+        }
+    </style>
+    <link rel="shortcut icon" type="image/png" href="cdn/shop/files/logo1.png">
+    <link rel="stylesheet" href="css/global-styles.css">
+</head>
+<body>
+    <div class="checkout-container">
+        <div class="checkout-header">
+            <h1>Checkout</h1>
+            <div class="checkout-steps">
+                <div class="step active">
+                    <div class="step-number">1</div>
+                    <span>Cart</span>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <span>Payment</span>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <span>Complete</span>
+                </div>
+            </div>
+        </div>
+        
+        <div id="checkoutContent">
+            <div class="loading">
+                <i class="fas fa-spinner fa-spin" style="font-size: 48px; color: #be9a45;"></i>
+                <p style="margin-top: 20px;">Loading cart...</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="./js/supabase-config.js"></script>
+    <script src="./js/paypal-config.js"></script>
+    
+    <script>
+        // Toggle: use Supabase Edge Functions for PayPal create/capture
+        // Set to true after server side is confirmed OK. For now, bypass to unblock checkout.
+        const USE_EDGE_FUNCTIONS = false;
+        let cartItems = [];
+        let currentUser = null;
+        let appliedCoupon = null; // { code, discount_type, discount_value, min_purchase, valid_until, ... }
+        
+        async function init() {
+            // Check if user is logged in
+            const { data: { user } } = await supabase.auth.getUser();
+            
+            if (!user) {
+                alert('Please login to checkout');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            currentUser = user;
+            
+            // Load cart
+            cartItems = EmbropCart.getCart();
+            
+            if (cartItems.length === 0) {
+                showEmptyCart();
+                return;
+            }
+            
+            // Render checkout
+            await renderCheckout();
+            
+            // Initialize PayPal
+            await initializePayPal();
+        }
+        
+        function showEmptyCart() {
+            document.getElementById('checkoutContent').innerHTML = `
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h2 style="color: #fff; margin-bottom: 10px;">Your cart is empty</h2>
+                    <p style="color: #999; margin-bottom: 30px;">Add some products to your cart to checkout</p>
+                    <a href="index.html" style="background: #be9a45; color: #000; padding: 12px 30px; border-radius: 6px; text-decoration: none; font-weight: 600;">Continue Shopping</a>
+                </div>
+            `;
+        }
+        
+        async function renderCheckout() {
+            const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Bulk discount by product quantity
+            const bulkDiscount = await computeBulkDiscount(cartItems);
+            
+            // Coupon discount
+            const couponDiscount = computeCouponDiscount(subtotal - bulkDiscount, appliedCoupon);
+            
+            const discount = bulkDiscount + couponDiscount;
+            const total = Math.max(0, subtotal - discount);
+            
+            const html = `
+                <div class="checkout-content">
+                    <div class="cart-items">
+                        <h2 style="margin-bottom: 30px;">Order Items</h2>
+                        ${cartItems.map(item => `
+                            <div class="cart-item">
+                                <img src="${item.thumbnail}" alt="${item.title}" class="item-image">
+                                <div class="item-details">
+                                    <div class="item-title">${item.title}</div>
+                                    <div style="color:#999;margin:5px 0;">$${Number(item.price).toFixed(2)} each</div>
+                                    <div class="item-price">$${(item.price * item.quantity).toFixed(2)}</div>
+                                </div>
+                                <div class="cart-actions">
+                                    <div class="qty-control" aria-label="Quantity">
+                                        <button class="qty-btn" aria-label="Decrease" onclick="decreaseQty('${item.id}')">-</button>
+                                        <input class="qty-input" type="number" min="0" value="${item.quantity}" onchange="qtyInputChange('${item.id}', this.value)" />
+                                        <button class="qty-btn" aria-label="Increase" onclick="increaseQty('${item.id}')">+</button>
+                                    </div>
+                                    <button class="remove-btn" onclick="removeItem('${item.id}')"><i class="fa fa-trash"></i> Remove</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                        <div style="margin-top:16px;"><a href="index.html" style="border:1px solid #444;color:#ddd;padding:8px 12px;border-radius:8px;text-decoration:none;">+ Add more items</a></div>
+                    </div>
+                    
+                    <div class="order-summary">
+                        <h2 class="summary-title">Order Summary</h2>
+                        
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>$${subtotal.toFixed(2)}</span>
+                        </div>
+                        
+                        <div class="coupon-section">
+                            <label style="display: block; margin-bottom: 10px; font-weight: 600;">Have a coupon?</label>
+                            <div class="coupon-input">
+                                <input type="text" id="couponCode" placeholder="Enter coupon code">
+                                <button onclick="applyCoupon()">Apply</button>
+                            </div>
+                            <div id="couponMessage" style="margin-top: 10px; font-size: 14px;"></div>
+                        </div>
+                        
+                        ${bulkDiscount > 0 ? `
+                            <div class="summary-row">
+                                <span style="color: #27ae60;">Bulk Discount</span>
+                                <span style="color: #27ae60;">-$${bulkDiscount.toFixed(2)}</span>
+                            </div>
+                        ` : ''}
+                        ${couponDiscount > 0 ? `
+                            <div class="summary-row">
+                                <span style="color: #27ae60;">Coupon Discount</span>
+                                <span style="color: #27ae60;">-$${couponDiscount.toFixed(2)}</span>
+                            </div>
+                        ` : ''}
+                        
+                        <div class="summary-row">
+                            <span style="font-size: 20px; font-weight: 700;">Total</span>
+                            <span class="summary-total">$${total.toFixed(2)}</span>
+                        </div>
+                        
+                        <div id="paypal-button-container"></div>
+                        
+                        <div style="margin-top: 20px; text-align: center; color: #999; font-size: 12px;">
+                            <i class="fas fa-lock"></i> Secure payment powered by PayPal
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('checkoutContent').innerHTML = html;
+        }
+
+        // Quantity/change handlers
+        async function refreshAfterCartChange(){
+            cartItems = EmbropCart.getCart();
+            if (cartItems.length === 0) { showEmptyCart(); return; }
+            await renderCheckout();
+            await initializePayPal();
+        }
+        function increaseQty(id){
+            const cur = EmbropCart.getCart().find(i=>i.id===id)?.quantity || 0;
+            EmbropCart.updateQuantity(id, cur + 1);
+            refreshAfterCartChange();
+        }
+        function decreaseQty(id){
+            const cur = EmbropCart.getCart().find(i=>i.id===id)?.quantity || 0;
+            EmbropCart.updateQuantity(id, cur - 1);
+            refreshAfterCartChange();
+        }
+        function qtyInputChange(id, val){
+            const q = Math.max(0, Math.min(999, parseInt(val,10) || 0));
+            EmbropCart.updateQuantity(id, q);
+            refreshAfterCartChange();
+        }
+        function removeItem(id){
+            EmbropCart.removeFromCart(id);
+            refreshAfterCartChange();
+        }
+        
+        async function initializePayPal() {
+            try {
+                const paypal = await initPayPal();
+                
+                paypal.Buttons({
+                    createOrder: async function(data, actions) {
+                        // Recompute total with bulk & coupon
+                        const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                        const bulkDisc = await computeBulkDiscount(cartItems);
+                        const couponDisc = computeCouponDiscount(subtotal - bulkDisc, appliedCoupon);
+                        const total = Math.max(0, subtotal - bulkDisc - couponDisc);
+                        if (total <= 0) {
+                            alert('Invalid cart total');
+                            throw new Error('Invalid total');
+                        }
+
+                        // If server mode off, create order on client directly
+                        if (!USE_EDGE_FUNCTIONS) {
+                            console.info('Using client-side PayPal order.create');
+                            return actions.order.create({
+                                purchase_units: [{
+                                    amount: { currency_code: 'USD', value: total.toFixed(2) },
+                                    description: 'Embroprime Digital Products'
+                                }],
+                                application_context: { shipping_preference: 'NO_SHIPPING' }
+                            });
+                        }
+
+                        // Server mode: Call Edge Function to create PayPal order (minimal payload)
+                        try {
+                            const resp = await fetch(`${SUPABASE_URL}/functions/v1/create-order`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'apikey': SUPABASE_ANON_KEY,
+                                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                                },
+                                body: JSON.stringify({
+                                    amount: Number(total.toFixed(2)),
+                                    currency: 'USD'
+                                })
+                            });
+                            const payload = await resp.json().catch(() => ({}));
+                            if (!resp.ok) {
+                                console.error('create-order error details:', payload);
+                                // Fallback: create order on client
+                                console.warn('Falling back to client-side order.create');
+                                return actions.order.create({
+                                    purchase_units: [{
+                                        amount: { currency_code: 'USD', value: total.toFixed(2) },
+                                        description: 'Embroprime Digital Products'
+                                    }],
+                                    application_context: { shipping_preference: 'NO_SHIPPING' }
+                                });
+                            }
+                            console.log('PayPal order created via Edge Function:', payload);
+                            return payload.id;
+                        } catch (err) {
+                            console.error('create-order network error:', err);
+                            // Fallback: create order on client
+                            return actions.order.create({
+                                purchase_units: [{
+                                    amount: { currency_code: 'USD', value: total.toFixed(2) },
+                                    description: 'Embroprime Digital Products'
+                                }],
+                                application_context: { shipping_preference: 'NO_SHIPPING' }
+                            });
+                        }
+                    },
+                    onApprove: async function(data, actions) {
+                        if (!USE_EDGE_FUNCTIONS) {
+                            const cap = await actions.order.capture();
+                            return handlePaymentSuccess(cap);
+                        }
+                        try {
+                            // Try capture via Edge Function first
+                            const { data: cap, error } = await supabase.functions.invoke('capture-order', { body: { orderId: data.orderID } });
+                            if (error) throw error;
+                            await handlePaymentSuccess(cap);
+                        } catch (serverErr) {
+                            console.warn('capture-order server failed, falling back to client capture:', serverErr);
+                            const cap = await actions.order.capture();
+                            await handlePaymentSuccess(cap);
+                        }
+                    },
+                    onError: function(err) {
+                        console.error('PayPal error:', err);
+                        alert('Payment failed. Please try again.');
+                    }
+                }).render('#paypal-button-container');
+                
+            } catch (error) {
+                console.error('Error initializing PayPal:', error);
+                alert('Error loading payment system. Please refresh the page.');
+            }
+        }
+        
+        async function handlePaymentSuccess(paypalOrder) {
+            try {
+                console.log('Payment successful:', paypalOrder);
+                
+                // Create order in database
+                const orderData = {
+                    userId: currentUser.id,
+                    totalAmount: parseFloat(paypalOrder.purchase_units[0].amount.value),
+                    items: cartItems.map(item => ({
+                        productId: item.id,
+                        quantity: item.quantity,
+                        price: item.price
+                    }))
+                };
+                
+                const order = await createPayPalOrder(orderData);
+                
+                // Update order status to paid
+                await updateOrderStatus(order.id, 'paid', paypalOrder.id);
+
+                // Record coupon usage if applied
+                try {
+                    if (appliedCoupon) {
+                        const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                        const bulkDisc = await computeBulkDiscount(cartItems);
+                        const couponDisc = computeCouponDiscount(subtotal - bulkDisc, appliedCoupon);
+                        if (couponDisc > 0) {
+                            await supabase.from('coupon_usage').insert({
+                                coupon_id: appliedCoupon.id,
+                                user_id: currentUser.id,
+                                order_id: order.id,
+                                discount_amount: couponDisc
+                            });
+                        }
+                    }
+                } catch (cuErr) {
+                    console.warn('Coupon usage record failed:', cuErr);
+                }
+                
+                // Grant memberships from bundle products
+                try {
+                    for (const item of cartItems) {
+                        const { data: p } = await supabase
+                            .from('products')
+                            .select('id, is_bundle, grants_tier_id, grants_duration_days')
+                            .eq('id', item.id)
+                            .single();
+                        if (p && p.is_bundle && p.grants_tier_id) {
+                            let expiresAt = null;
+                            if (p.grants_duration_days && Number(p.grants_duration_days) > 0) {
+                                // Extend from existing expiry if present and in the future
+                                const { data: existing } = await supabase
+                                    .from('member_tier_access')
+                                    .select('expires_at')
+                                    .eq('user_id', currentUser.id)
+                                    .eq('tier_id', p.grants_tier_id)
+                                    .limit(1);
+                                const existingRow = Array.isArray(existing) ? existing[0] : null;
+                                let base = new Date();
+                                if (existingRow && existingRow.expires_at && new Date(existingRow.expires_at) > new Date()) {
+                                    base = new Date(existingRow.expires_at);
+                                }
+                                base.setDate(base.getDate() + Number(p.grants_duration_days));
+                                expiresAt = base.toISOString();
+                            }
+                            const up = await supabase
+                                .from('member_tier_access')
+                                .upsert({
+                                    user_id: currentUser.id,
+                                    tier_id: p.grants_tier_id,
+                                    source_product_id: p.id,
+                                    source_order_id: order.id,
+                                    starts_at: new Date().toISOString(),
+                                    expires_at: expiresAt
+                                }, { onConflict: 'user_id,tier_id' });
+                            if (up.error) console.warn('Membership upsert error:', up.error);
+                        }
+                    }
+                } catch (mErr) {
+                    console.warn('Membership grant failed:', mErr);
+                }
+                
+                // Generate download links for each product
+                for (const item of cartItems) {
+                    await generateDownloadLink(order.id, item.id, currentUser.id);
+                }
+                
+                // Clear cart
+                EmbropCart.clearCart();
+                
+                // Redirect to success page
+                window.location.href = `order-success.html?orderId=${order.id}`;
+                
+            } catch (error) {
+                console.error('Error processing order:', error);
+                alert('Error processing your order. Please contact support.');
+            }
+        }
+        
+        async function applyCoupon() {
+            const code = document.getElementById('couponCode').value.trim();
+            const messageDiv = document.getElementById('couponMessage');
+            
+            if (!code) {
+                messageDiv.innerHTML = '<span style="color: #e74c3c;">Please enter a coupon code</span>';
+                return;
+            }
+            
+            // Verify coupon
+            const { data, error } = await supabase
+                .from('coupons')
+                .select('*')
+                .eq('code', code.toUpperCase())
+                .eq('is_active', true)
+                .single();
+            
+            if (error || !data) {
+                messageDiv.innerHTML = '<span style="color: #e74c3c;">Invalid coupon code</span>';
+                return;
+            }
+            
+            // Check if expired
+            if (data.valid_until && new Date(data.valid_until) < new Date()) {
+                messageDiv.innerHTML = '<span style="color: #e74c3c;">Coupon expired</span>';
+                return;
+            }
+
+            // Optional: min purchase check
+            const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            if (data.min_purchase && subtotal < Number(data.min_purchase)) {
+                messageDiv.innerHTML = `<span style="color: #e74c3c;">Minimum purchase $${Number(data.min_purchase).toFixed(2)}</span>`;
+                return;
+            }
+            
+            // Apply discount
+            appliedCoupon = data;
+            const isPercentage = String(data.discount_type).toLowerCase() === 'percentage';
+            const label = isPercentage ? `${Number(data.discount_value)}% off` : `$${Number(data.discount_value).toFixed(2)} off`;
+            messageDiv.innerHTML = `<span style="color: #27ae60;">✓ Coupon applied! ${label}</span>`;
+            
+            // Recalculate and re-render then re-init PayPal
+            await renderCheckout();
+            await initializePayPal();
+        }
+
+        // -------- Helpers: Bulk & Coupon Discount --------
+        async function computeBulkDiscount(items) {
+            try {
+                if (!items || items.length === 0) return 0;
+                const productIds = [...new Set(items.map(i => i.id))];
+                if (productIds.length === 0) return 0;
+                // Single query without is_active to support both schemas; filter is_active in JS if column exists
+                const { data: discounts, error } = await supabase
+                    .from('bulk_discounts')
+                    .select('*')
+                    .in('product_id', productIds);
+                if (error || !discounts) return 0;
+                
+                // Group quantities per product
+                const qtyMap = items.reduce((m, it) => (m.set(it.id, (m.get(it.id) || 0) + it.quantity), m), new Map());
+                
+                let totalDisc = 0;
+                for (const [pid, qty] of qtyMap.entries()) {
+                    const ds = discounts
+                        .filter(d => d.product_id === pid && (d.is_active === undefined || d.is_active === true))
+                        .sort((a,b) => b.min_quantity - a.min_quantity);
+                    const hit = ds.find(d => qty >= d.min_quantity);
+                    if (hit) {
+                        const lineSubtotal = items.filter(i => i.id === pid).reduce((s,i) => s + i.price * i.quantity, 0);
+                        totalDisc += (Number(hit.discount_percentage) / 100) * lineSubtotal;
+                    }
+                }
+                return totalDisc;
+            } catch (e) {
+                console.warn('Bulk discount calc error:', e);
+                return 0;
+            }
+        }
+        
+        function computeCouponDiscount(baseAmount, coupon) {
+            if (!coupon || !baseAmount || baseAmount <= 0) return 0;
+            const type = String(coupon.discount_type || '').toLowerCase();
+            const val = Number(coupon.discount_value) || 0;
+            if (type === 'percentage') return Math.max(0, (val / 100) * baseAmount);
+            if (type === 'fixed') return Math.min(baseAmount, val);
+            return 0;
+        }
+        
+        // Initialize on page load
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Favicon with Black Background</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        canvas { border: 2px solid #ddd; margin: 20px 0; display: block; }
+        button { background: #d4af37; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 16px; margin: 10px 5px; }
+        button:hover { background: #b8941f; }
+        .preview { display: flex; gap: 20px; align-items: center; margin: 20px 0; }
+        .preview-item { text-align: center; }
+        .preview-item img { width: 32px; height: 32px; border: 1px solid #ddd; }
+        .instructions { background: #f8f9fa; padding: 20px; border-radius: 6px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Create Favicon with Black Background</h1>
+        
+        <div class="instructions">
+            <h3>📋 Instructions:</h3>
+            <ol>
+                <li>Click "Load Logo" to load your logo1.png</li>
+                <li>Adjust the size and position if needed</li>
+                <li>Click "Download Favicon" to save the new favicon</li>
+                <li>Replace the old logo1.png with the new file</li>
+            </ol>
+        </div>
+
+        <input type="file" id="logoInput" accept="image/*" style="margin: 20px 0;">
+        <button onclick="loadLogo()">Load Logo</button>
+        <button onclick="downloadFavicon()">Download Favicon</button>
+        
+        <canvas id="faviconCanvas" width="32" height="32"></canvas>
+        
+        <div class="preview">
+            <div class="preview-item">
+                <h4>Current Preview:</h4>
+                <img id="previewImg" src="" alt="Preview">
+            </div>
+        </div>
+
+        <h3>📁 Alternative: Use CSS to Add Black Background</h3>
+        <p>Or you can add this CSS to your website to add a black background to the favicon:</p>
+        <pre style="background: #f4f4f4; padding: 15px; border-radius: 6px; overflow-x: auto;">
+link[rel="shortcut icon"], 
+link[rel="icon"] {
+    background-color: #000 !important;
+    border-radius: 4px;
+    padding: 2px;
+}</pre>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('faviconCanvas');
+        const ctx = canvas.getContext('2d');
+        const previewImg = document.getElementById('previewImg');
+        
+        // Set black background
+        function drawBackground() {
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, 32, 32);
+        }
+        
+        function loadLogo() {
+            const input = document.getElementById('logoInput');
+            const file = input.files[0];
+            
+            if (!file) {
+                // Load default logo1.png
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = function() {
+                    drawFavicon(img);
+                };
+                img.src = './cdn/shop/files/logo1.png';
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    drawFavicon(img);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function drawFavicon(img) {
+            // Clear canvas and draw black background
+            drawBackground();
+            
+            // Calculate size to fit logo in 32x32 with padding
+            const padding = 4;
+            const maxSize = 32 - (padding * 2);
+            let width = maxSize;
+            let height = maxSize;
+            
+            // Maintain aspect ratio
+            if (img.width > img.height) {
+                height = (img.height / img.width) * maxSize;
+            } else {
+                width = (img.width / img.height) * maxSize;
+            }
+            
+            // Center the logo
+            const x = (32 - width) / 2;
+            const y = (32 - height) / 2;
+            
+            // Draw logo
+            ctx.drawImage(img, x, y, width, height);
+            
+            // Update preview
+            previewImg.src = canvas.toDataURL();
+        }
+        
+        function downloadFavicon() {
+            const link = document.createElement('a');
+            link.download = 'logo1-favicon.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+        
+        // Initialize with black background
+        drawBackground();
+        
+        // Try to load logo1.png automatically
+        setTimeout(() => {
+            loadLogo();
+        }, 1000);
+    </script>
+</body>
+</html>

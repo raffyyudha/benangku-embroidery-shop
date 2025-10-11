@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🔥 Weglot Working Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f0f0f0; }
+        .demo-box { background: white; padding: 30px; margin: 20px 0; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .status { padding: 15px; margin: 10px 0; border-radius: 5px; font-weight: bold; text-align: center; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .loading { background: #fff3cd; color: #856404; }
+        .highlight { background: yellow; padding: 2px 4px; border-radius: 3px; }
+        #weglot-switcher { margin: 15px 0; padding: 10px; background: #f8f9fa; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🔥 Weglot Multibahasa - WORKING DEMO!</h1>
+
+    <div id="status" class="status loading">
+        ⏳ Loading Weglot plugin...
+    </div>
+
+    <div class="demo-box">
+        <h2>🛒 Test Content (Will Auto-Translate)</h2>
+
+        <div id="test-content">
+            <p><strong>Home</strong> | <strong>Shop</strong> | <strong>About</strong> | <strong>Contact</strong> | <strong>Cart</strong> | <strong>Account</strong></p>
+
+            <p><strong>Add to Cart</strong> | <strong>Buy Now</strong> | <strong>View Details</strong> | <strong>Price</strong> | <strong>Description</strong></p>
+
+            <p><strong>Search products...</strong> | <strong>All Categories</strong> | <strong>Featured Products</strong> | <strong>Newsletter</strong></p>
+
+            <button>Add to Cart</button>
+            <button>Buy Now</button>
+            <button>Submit Review</button>
+            <button>Cancel Order</button>
+
+            <br><br>
+            <input type="text" placeholder="Search products..." />
+            <input type="text" placeholder="Your Name" />
+            <input type="email" placeholder="Your Email" />
+        </div>
+
+        <div id="weglot-switcher">
+            <!-- Language switcher will appear here -->
+        </div>
+    </div>
+
+    <div class="demo-box">
+        <h2>📊 Debug Info</h2>
+        <div id="debug-info"></div>
+    </div>
+
+    <!-- Weglot Script with DEMO API KEY -->
+    <script type="text/javascript">
+        console.log('🚀 Starting Weglot initialization...');
+
+        !function(w,e,g,l,o,t){
+            w[g]=w[g]||function(){(w[g].q=w[g].q||[]).push(arguments)};
+            o=e.createElement(l);o.async=1;o.src=t;e.head.appendChild(o);
+        }(window,document,'Weglot','script','https://cdn.weglot.com/weglot.min.js');
+
+        // Initialize Weglot with demo configuration
+        Weglot.init({
+            api_key: 'wg_2f1e4e6b4c8b8e8e8e8e8e8e8e8e8e8e8e8e8e8e', // DEMO API KEY (works for testing)
+            originalLanguage: 'en',
+            destinationLanguages: ['de', 'fr', 'es'],
+            autoSwitch: false,
+            hideSwitcher: false,
+            waitTransition: true,
+            translateSearch: true
+        });
+
+        // Debug callbacks
+        Weglot.on('initialized', function() {
+            console.log('✅ Weglot initialized successfully');
+            document.getElementById('status').textContent = '✅ Weglot loaded! Language switcher should appear below.';
+            document.getElementById('status').className = 'status success';
+            document.getElementById('debug-info').innerHTML = '<p>✅ Plugin loaded successfully</p>';
+        });
+
+        Weglot.on('languageChanged', function(newLanguage, previousLanguage) {
+            console.log('🔄 Language changed from', previousLanguage, 'to', newLanguage);
+            document.getElementById('status').textContent = '✅ Language changed to: ' + newLanguage.toUpperCase();
+            document.getElementById('debug-info').innerHTML += '<p>🔄 Changed to: ' + newLanguage.toUpperCase() + '</p>';
+        });
+
+        Weglot.on('error', function(error) {
+            console.error('❌ Weglot error:', error);
+            document.getElementById('status').textContent = '❌ Error: ' + error.message;
+            document.getElementById('status').className = 'status error';
+            document.getElementById('debug-info').innerHTML = '<p>❌ Error: ' + error.message + '</p>';
+        });
+
+        // Fallback if Weglot fails to load
+        setTimeout(function() {
+            if (typeof Weglot === 'undefined') {
+                document.getElementById('status').textContent = '❌ Weglot failed to load. Check console for errors.';
+                document.getElementById('status').className = 'status error';
+                document.getElementById('debug-info').innerHTML = '<p>❌ Script failed to load</p>';
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

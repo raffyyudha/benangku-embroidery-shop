@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>Product Detail - Devita Electronics</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="shortcut icon" type="image/png" href="./cdn/shop/files/logo1.png">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    
+    <style>
+        body {
+            color: #fff;
+            font-family: 'Karla', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .main-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+        /* Left Sidebar */
+        .sidebar {
+            width: 220px;
+            background: #242424;
+            padding: 30px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .logo {
+            padding: 0 30px 40px;
+            border-bottom: 1px solid #333;
+            margin-bottom: 30px;
+        }
+        
+        .logo h2 {
+            color: #fff;
+            font-size: 28px;
+            font-weight: 700;
+            font-style: italic;
+            margin: 0;
+        }
+        
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .nav-menu li {
+            border-bottom: 1px solid #333;
+        }
+        
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 30px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            text-transform: uppercase;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .nav-menu a:hover {
+            background: #333;
+            color: #be9a45;
+        }
+        
+        .nav-arrow {
+            color: #666;
+        }
+        
+        .newsletter-section {
+            padding: 30px;
+            border-top: 1px solid #333;
+            margin-top: 30px;
+        }
+        
+        .newsletter-title {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .newsletter-text {
+            color: #999;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .newsletter-form {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .newsletter-input {
+            flex: 1;
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            padding: 10px;
+            font-size: 12px;
+            border-radius: 3px;
+        }
+        
+        .newsletter-btn {
+            background: #be9a45;
+            border: none;
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        
+        /* Main Content */
+        .content-area {
+            margin-left: 220px;
+            flex: 1;
+            padding: 40px;
+        }
+        
+        .product-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            max-width: 1200px;
+        }
+        
+        /* Product Images */
+        .product-images {
+            position: relative;
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        
+        .sale-badge {
+            position: absolute;
+            top: 35px;
+            left: 35px;
+            background: linear-gradient(135deg, #be9a45 0%, #d4af37 100%);
+            color: #fff;
+            padding: 10px 18px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            z-index: 10;
+            border-radius: 4px;
+            box-shadow: 0 3px 10px rgba(190, 154, 69, 0.4);
+            letter-spacing: 0.5px;
+        }
+        
+        .main-image-container {
+            background: #2a2a2a;
+            border: 1px solid #3a3a3a;
+            padding: 30px;
+            margin-bottom: 20px;
+            text-align: center;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .main-image-container:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .main-image {
+            max-width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .thumbnail-nav {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+        }
+        
+        .thumbnail-wrapper {
+            width: 90px;
+            height: 90px;
+            background: #2a2a2a;
+            border: 2px solid #3a3a3a;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .thumbnail-wrapper:hover {
+            border-color: #be9a45;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(190, 154, 69, 0.3);
+        }
+        
+        .thumbnail-wrapper.active {
+            border-color: #be9a45;
+            box-shadow: 0 0 0 3px rgba(190, 154, 69, 0.2);
+        }
+        
+        .thumbnail {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .thumbnail-wrapper:hover .thumbnail {
+            transform: scale(1.1);
+        }
+        
+        /* Product Details */
+        .product-details {
+            padding-left: 20px;
+        }
+        
+        .product-title {
+            font-size: 24px;
+            font-weight: 400;
+            color: #fff;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+        
+        .price-section {
+            margin-bottom: 20px;
+        }
+        
+        .current-price {
+            font-size: 28px;
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        .original-price {
+            font-size: 16px;
+            color: #999;
+            text-decoration: line-through;
+            margin-left: 10px;
+        }
+        
+        .availability {
+            color: #27ae60;
+            font-size: 14px;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        
+        .product-description {
+            color: #bbb;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        
+        .product-info-list {
+            margin-bottom: 25px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .info-item {
+            margin-bottom: 6px;
+        }
+        
+        .info-label {
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        .info-value {
+            color: #bbb;
+        }
+        
+        .size-section,
+        .color-section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .size-options,
+        .color-options {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .size-option {
+            background: transparent;
+            border: 1px solid #555;
+            color: #fff;
+            padding: 8px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .size-option:hover,
+        .size-option.active {
+            border-color: #be9a45;
+            color: #be9a45;
+        }
+        
+        .color-option {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+        
+        .color-option:hover,
+        .color-option.active {
+            border-color: #be9a45;
+        }
+        
+        .purchase-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .qty-label {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .qty-input {
+            width: 60px;
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            padding: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .add-to-cart-btn {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .add-to-cart-btn:hover {
+            background: #be9a45;
+            color: #fff;
+        }
+        
+        .wishlist-btn {
+            background: transparent;
+            border: 1px solid #555;
+            color: #fff;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .wishlist-btn:hover {
+            border-color: #be9a45;
+            color: #be9a45;
+        }
+        
+        .buy-now-btn:hover {
+            background: linear-gradient(135deg, #2ecc71, #27ae60) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+        
+        /* Bottom Info */
+        .bottom-info {
+            position: fixed;
+            bottom: 0;
+            left: 220px;
+            right: 0;
+            background: #242424;
+            padding: 15px 40px;
+            border-top: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .watch-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: #999;
+            font-size: 12px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .action-btn:hover {
+            color: #be9a45;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .content-area {
+                margin-left: 0;
+            }
+            
+            .bottom-info {
+                left: 0;
+            }
+            
+            .product-container {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+        }
+        
+        /* ==============================
+           UI Refresh (CSS-only overrides)
+           ============================== */
+        body { background: #0f0f0f; color: #f0f0f0; }
+        .sidebar { display: none; }
+        .content-area { margin-left: 0; padding: 40px 20px; }
+        .bottom-info { display: none; }
+        .product-container { grid-template-columns: minmax(0, 580px) 1fr; gap: 36px; max-width: 1200px; margin: 0 auto; }
+        .product-images { background: #141414; border: 1px solid #2a2a2a; padding: 24px; border-radius: 12px; }
+        .main-image-container { background: #0f0f0f; border: 1px solid #2a2a2a; padding: 24px; border-radius: 10px; box-shadow: none; }
+        .thumbnail-nav { gap: 10px; }
+        .thumbnail-wrapper { width: 88px; height: 88px; background: #0f0f0f; border: 1px solid #2a2a2a; border-radius: 8px; }
+        .thumbnail-wrapper.active { border-color: #d4af37; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15); }
+        .product-details { background: #141414; border: 1px solid #2a2a2a; border-radius: 12px; padding: 24px; }
+        .product-title { font-size: 28px; font-weight: 700; color: #fff; }
+        .current-price { font-size: 32px; font-weight: 800; color: #fff; }
+        .original-price { font-size: 14px; color: #8a8a8a; margin-left: 8px; }
+        .availability { color: #2ecc71; }
+        .product-description { color: #c8c8c8; }
+        .product-info-list .info-label { color: #ddd; }
+        .product-info-list .info-value { color: #aaa; }
+        .qty-input { background: #0f0f0f; border: 1px solid #2a2a2a; border-radius: 6px; }
+        .add-to-cart-btn { background: #d4af37; color: #000; border-radius: 6px; padding: 12px 22px; border: none; }
+        .add-to-cart-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+        .wishlist-btn { border-color: #2a2a2a; border-radius: 6px; }
+        .purchase-section { gap: 12px; }
+        .section-title { color: #cfcfcf; }
+        @media (max-width: 1024px) {
+            .product-container { grid-template-columns: 1fr; gap: 24px; }
+        }
+
+        /* Etsy-like layout (dark theme) */
+        .etsy-grid { display: grid; grid-template-columns: minmax(0, 620px) 1fr; gap: 36px; max-width: 1180px; margin: 0 auto; }
+        .etsy-gallery { display: grid; grid-template-columns: 86px 1fr; gap: 14px; align-items: start; }
+        .thumb-rail { display: flex; flex-direction: column; gap: 10px; max-height: 560px; overflow: auto; padding-right: 2px; }
+        .thumb-item { width: 72px; height: 72px; border-radius: 10px; background: #0e0e0e; border: 1px solid #2a2a2a; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color .2s, transform .2s; position: relative; }
+        .thumb-item img { max-width: 100%; max-height: 100%; object-fit: cover; border-radius: 9px; }
+        .thumb-item:hover { border-color: #d4af37; transform: translateY(-1px); }
+        .thumb-item.active { border-color: #d4af37; box-shadow: 0 0 0 3px rgba(212,175,55,.15); }
+        .main-figure { position: relative; background: #0f0f0f; border: 1px solid #2a2a2a; border-radius: 12px; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; width: 100%; }
+        #mainMedia { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+        .main-figure img { width: 100%; height: 100%; object-fit: contain; }
+        .main-figure video { width: 100%; height: 100%; object-fit: contain; background:#000; border-radius: 12px; }
+        .gallery-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; border: 1px solid #444; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .gallery-nav.left { left: 12px; }
+        .gallery-nav.right { right: 12px; }
+        .favorite-btn { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,.55); border: 1px solid #444; color: #fff; border-radius: 20px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+        .thumb-item .play { position:absolute; right:6px; bottom:6px; background:rgba(0,0,0,.6); border:1px solid #444; color:#fff; width:18px; height:18px; border-radius:50%; font-size:12px; display:flex; align-items:center; justify-content:center; }
+
+        .etsy-details { background: #141414; border: 1px solid #2a2a2a; border-radius: 12px; padding: 24px; }
+        .etsy-topline { color: #e0487a; font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+        .etsy-price { font-size: 34px; font-weight: 800; margin: 10px 0 8px; }
+        .etsy-sub { color: #aaa; font-size: 12px; margin-bottom: 18px; }
+        .etsy-title { font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 12px; }
+        .etsy-shop { color: #cfcfcf; font-size: 14px; margin-bottom: 12px; }
+        .etsy-rating { color: #ffcf33; font-size: 14px; margin-bottom: 18px; }
+        .btn-etsy-primary { width: 100%; background: #0e0e0e; border: 1px solid #2a2a2a; color: #fff; border-radius: 28px; padding: 14px 16px; font-weight: 800; letter-spacing: .2px; }
+        .btn-etsy-primary:hover { border-color: #d4af37; background: #000; }
+        .btn-etsy-secondary { background: linear-gradient(135deg,#27ae60,#2ecc71); border:none; color:#fff; border-radius:28px; padding:12px 16px; font-weight:800; }
+        .btn-etsy-secondary:hover { filter:brightness(1.05); }
+        .btn-etsy-link { color:#cfcfcf; text-decoration:none; font-weight:600; }
+        .btn-etsy-link:hover { color:#d4af37; text-decoration:underline; }
+        .quick-actions { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+        .home-fab { position: fixed; top: 14px; left: 14px; z-index: 3000; width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,.7); border: 1px solid #2a2a2a; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.35); font-size: 20px; }
+        .home-fab:hover { background: #000; border-color: #d4af37; color: #d4af37; }
+        .etsy-note { color: #aaa; font-size: 12px; margin-top: 12px; display: flex; align-items: center; gap: 8px; }
+        .etsy-acc { margin-top: 22px; }
+        details { background: #0f0f0f; border: 1px solid #2a2a2a; border-radius: 10px; padding: 12px 14px; color: #cfcfcf; }
+        details + details { margin-top: 10px; }
+        summary { cursor: pointer; outline: none; font-weight: 700; }
+        .badge-bestseller { position: absolute; top: 14px; left: 14px; background: linear-gradient(135deg,#d4af37,#b8860b); color: #000; font-weight: 800; font-size: 11px; padding: 6px 10px; border-radius: 12px; }
+
+        /* Responsive fixes for Etsy layout */
+        @media (max-width: 1200px){
+          .etsy-grid { grid-template-columns: minmax(0, 520px) 1fr; }
+        }
+        @media (max-width: 992px){
+          .etsy-grid { grid-template-columns: 1fr; gap: 20px; }
+          .etsy-details { position: static; }
+        }
+        @media (max-width: 768px){
+          .home-fab { top: 10px; left: 10px; width: 36px; height: 36px; font-size: 16px; }
+          .etsy-grid { gap: 16px; }
+          .etsy-gallery { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+          .thumb-rail { grid-row: 2; grid-column: 1; flex-direction: row; flex-wrap: nowrap; gap: 8px; overflow-x: auto; overflow-y: hidden; max-height: none; padding: 6px 0; }
+          .thumb-item { width: 64px; height: 64px; }
+          .main-figure { aspect-ratio: 1 / 1; min-height: 280px; }
+          .gallery-nav { width: 32px; height: 32px; }
+          .btn-etsy-primary, .btn-etsy-secondary { width: 100%; }
+        }
+    </style>
+    <link rel="stylesheet" href="css/watermark.css">
+    <link rel="stylesheet" href="css/global-styles.css">
+</head>
+<body>
+    <a href="index.html" class="home-fab" title="Home" aria-label="Home">&larr;</a>
+    <div class="main-wrapper">
+        <!-- Left Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <h2>devita</h2>
+            </div>
+            
+            <ul class="nav-menu">
+                <li><a href="index.html">HOME <span class="nav-arrow">></span></a></li>
+                <li><a href="#">SHOP <span class="nav-arrow">></span></a></li>
+                <li><a href="#">PRODUCTS <span class="nav-arrow">></span></a></li>
+                <li><a href="#">PAGES <span class="nav-arrow">></span></a></li>
+                <li><a href="#">BLOG <span class="nav-arrow">></span></a></li>
+                <li><a href="#">LANDING PAGE <span class="nav-arrow">></span></a></li>
+                <li><a href="#">RTL</a></li>
+            </ul>
+            
+            <div class="newsletter-section">
+                <div class="newsletter-title">Newsletter</div>
+                <div class="newsletter-text">Sign up for our newsletter.</div>
+                <div class="newsletter-form">
+                    <input type="email" class="newsletter-input" placeholder="Your Email Address...">
+                    <button class="newsletter-btn">&rarr;</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="content-area">
+            <div id="product-content">
+                <!-- Loading state -->
+                <div style="text-align: center; padding: 100px 20px;">
+                    <div style="font-size: 48px; color: #be9a45;">&#x23F3;</div>
+                    <p style="margin-top: 20px; color: #999;">Loading product...</p>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/vendor/jquery-1.12.4.min.js"></script>
+    <script src="assets/js/vendor/bootstrap.min.js"></script>
+    <script src="assets/js/plugins.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script src="./js/supabase-config.js"></script>
+    <script src="./js/cart.js"></script>
+    
+    <script>
+        // Get slug from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const productSlug = urlParams.get('slug');
+        
+        if (!productSlug) {
+            document.getElementById('product-content').innerHTML = `
+                <div style="text-align: center; padding: 100px 20px;">
+                    <h2 style="color: #e74c3c;">Product not found</h2>
+                    <p style="color: #999;">No product slug provided in URL</p>
+                    <a href="index.html" style="color: #be9a45; text-decoration: none;">&larr; Back to Shop</a>
+                </div>
+            `;
+        } else {
+            loadProductDetail();
+        }
+        
+        async function loadProductDetail() {
+            try {
+                console.time('Product Load Time');
+                console.log('Loading product:', productSlug);
+                
+                // Optimized query with only necessary fields
+                const { data: product, error } = await supabase
+                    .from('products')
+                    .select(`
+                        id,
+                        title,
+                        description,
+                        price,
+                        discount_price,
+                        tags,
+                        slug,
+                        category_id,
+                        categories (name),
+                        product_images (image_url, is_thumbnail, position),
+                        product_videos (video_url, thumbnail_url),
+                        product_files (file_name, file_size),
+                        reviews (rating, comment, created_at)
+                    `)
+                    .eq('slug', productSlug)
+                    .eq('status', 'published')
+                    .single();
+                
+                if (error) throw error;
+                if (!product) throw new Error('Product not found');
+                
+                // Sort images by position and prepare mixed gallery (images + videos)
+                const images = product.product_images?.sort((a, b) => a.position - b.position) || [];
+                const imageItems = images.map(img => ({ type:'image', src: img.image_url, thumb: img.image_url }));
+
+                // Generate video thumbs on the fly
+                const videoItems = [];
+                for (const v of (product.product_videos || [])) {
+                    const thumb = await generateVideoThumb(v.video_url);
+                    videoItems.push({ type:'video', src: v.video_url, thumb: thumb || v.thumbnail_url || images[0]?.image_url });
+                }
+
+                window.galleryItems = [...imageItems, ...videoItems];
+                if (!window.galleryItems.length) {
+                    window.galleryItems = [{ type:'image', src:'https://via.placeholder.com/900x900?text=No+Media', thumb:'https://via.placeholder.com/72x72?text=No' }];
+                }
+                window.galleryIndex = 0;
+                
+                // Calculate discount
+                const hasDiscount = product.discount_price && product.discount_price < product.price;
+                const displayPrice = product.discount_price || product.price;
+                const discountPercent = hasDiscount ? Math.round(((product.price - product.discount_price) / product.price) * 100) : 0;
+                
+                // Etsy-like layout (dark theme)
+                const isBestseller = Array.isArray(product.tags) && product.tags.map(t=>t.toLowerCase()).includes('bestseller');
+                const reviews = Array.isArray(product.reviews) ? product.reviews : [];
+                const avgRating = reviews.length ? (reviews.reduce((s,r)=>s + (Number(r.rating)||0),0)/reviews.length) : 0;
+
+                let html = `
+                    <div class="etsy-grid">
+                        <div class="etsy-gallery">
+                            <div class="thumb-rail">
+                                ${window.galleryItems.map((it, i) => `
+                                    <div class="thumb-item ${i===0?'active':''}" onclick="selectThumb(${i})">
+                                        ${it.type==='video' 
+                                            ? `<img src="${it.thumb || 'https://via.placeholder.com/72x72?text=VID'}" alt="video ${i+1}" onerror="this.onerror=null;this.src='https://via.placeholder.com/72x72?text=VID'"/><span class='play'>&#9654;</span>`
+                                            : `<img src="${it.thumb}" alt="image ${i+1}" onerror="this.onerror=null;this.src='https://via.placeholder.com/72x72?text=IMG'"/>`}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="main-figure">
+                                ${isBestseller ? '<div class="badge-bestseller">Bestseller</div>' : ''}
+                                <button class="gallery-nav left" onclick="prevImage()">&#8249;</button>
+                                <div id="mainMedia">${renderMainMedia(window.galleryItems[0], product.title)}</div>
+                                <button class="gallery-nav right" onclick="nextImage()">&#8250;</button>
+                                <button class="favorite-btn">Save</button>
+                            </div>
+                        </div>
+                        <div class="etsy-details">
+                            <div class="etsy-topline">Digital download</div>
+                            <div class="etsy-price">$${parseFloat(displayPrice).toFixed(2)} ${hasDiscount ? `<span class="original-price">$${parseFloat(product.price).toFixed(2)}</span>` : ''}</div>
+                            <div class="etsy-sub">Tax included - Instant download</div>
+                            <div class="etsy-title">${product.title}</div>
+                            <div class="etsy-shop">${product.categories?.name || 'Digital Design'} by <strong>DevitaEmbroidery</strong></div>
+                            <div class="etsy-rating" id="ratingLine">${starsHtml(avgRating)} (${avgRating.toFixed(1)})</div>
+                            <button class="btn-etsy-primary" onclick="addToCart()" id="addToCartBtn">Add to basket</button>
+                            <div class="quick-actions">
+                                <button class="btn-etsy-secondary" onclick="buyNow()" id="buyNowBtn">Buy now</button>
+                                <a href="checkout.html" class="btn-etsy-link">View cart / Checkout</a>
+                                <a href="index.html" class="btn-etsy-link">&larr; Home</a>
+                                <span id="localCartCount" style="color:#aaa; font-size:12px;">Cart: 0</span>
+                            </div>
+                            <div class="etsy-note">Secure checkout - Files available immediately after purchase</div>
+                            <div class="etsy-acc">
+                                <details open>
+                                    <summary>Item details</summary>
+                                    <div style="margin-top:10px; color:#c8c8c8; white-space:pre-wrap;">${product.description || 'High-quality digital embroidery design. Perfect for machine embroidery projects.'}</div>
+                                </details>
+                                <details>
+                                    <summary>Highlights</summary>
+                                    <ul style="margin-top:10px; padding-left:18px; color:#c8c8c8;">
+                                        <li>Digital download</li>
+                                        <li>Supplies for making crafts</li>
+                                        ${product.product_files && product.product_files.length > 0 ? `<li>File size ~ ${(product.product_files[0].file_size/1024/1024).toFixed(2)} MB</li>`:''}
+                                    </ul>
+                                </details>
+                                ${product.tags && product.tags.length ? `
+                                <details>
+                                    <summary>Tags</summary>
+                                    <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
+                                        ${product.tags.map(t=>`<span style='background:#0e0e0e;border:1px solid #2a2a2a;border-radius:16px;padding:6px 12px;font-size:12px;'>#${t}</span>`).join('')}
+                                    </div>
+                                </details>` : ''}
+                                <details open>
+                                    <summary>Reviews (<span id="reviewsCount">${reviews.length}</span>)</summary>
+                                    <div id="reviewsList" style="margin-top:10px; display:flex; flex-direction:column; gap:10px;"></div>
+                                    <div id="reviewFormWrap" style="margin-top:12px;"></div>
+                                </details>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('product-content').innerHTML = html;
+                // Normalize any garbled characters that may appear from old templates/fonts
+                try { normalizeGarbled(document.getElementById('product-content')); } catch(_) {}
+                document.title = `${product.title} - Devita Electronics`;
+                window.currentProduct = product;
+                updateLocalCartCount();
+                // Initialize wishlist and reviews
+                initFavoriteButton(product.id);
+                initReviewsUI(product);
+                initCommentsUI(product);
+                loadRelatedProducts(product);
+                
+                console.timeEnd('Product Load Time');
+                console.log('Product loaded successfully');
+                
+            } catch (error) {
+                console.error('Error loading product:', error);
+                document.getElementById('product-content').innerHTML = `
+                    <div style="text-align: center; padding: 100px 20px;">
+                        <h2 style="color: #e74c3c;">Product not found</h2>
+                        <p style="color: #999;">${error.message}</p>
+                        <a href="index.html" style="color: #be9a45; text-decoration: none;">&larr; Back to Shop</a>
+                    </div>
+                `;
+            }
+        }
+        
+        // Gallery helpers for Etsy-like layout (supports image + video)
+        // New function to generate video thumbnail
+        async function generateVideoThumb(videoUrl) {
+            return new Promise((resolve) => {
+                const video = document.createElement('video');
+                video.src = videoUrl;
+                video.crossOrigin = 'anonymous'; // Important for cross-origin videos
+                video.currentTime = 1; // Seek to 1 second
+
+                video.onloadeddata = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg'));
+                };
+
+                video.onerror = () => {
+                    resolve(null); // Resolve with null on error
+                };
+            });
+        }
+
+        function guessMime(u){ try{ const x=(u||'').split('?')[0].toLowerCase(); if(x.endsWith('.webm')) return 'video/webm'; if(x.endsWith('.mov')) return 'video/quicktime'; return 'video/mp4'; }catch(_){ return 'video/mp4'; } }
+        function renderMainMedia(item, alt){
+            if(!item) return '';
+            if(item.type === 'video'){
+                const poster = item.thumb || 'https://via.placeholder.com/900x900?text=Video';
+                const mime = guessMime(item.src);
+                return `<video controls playsinline preload="metadata" poster="${poster}" style="background:#000;">
+                  <source src="${item.src}" type="${mime}">
+                  Your browser does not support the video tag.
+                </video>`;
+            }
+            return `<img src="${item.src}" alt="${alt||''}">`;
+        }
+
+        // Normalize garbled symbols sometimes injected by legacy templates/fonts
+        function normalizeGarbled(root){
+            if (!root) root = document.body;
+            const replacements = [
+                [/竊・/g, ''], [/笙｡/g, ''], [/笙･/g, ''], [/竢ｳ/g, ''], [/笆ｶ/g, '▶'],
+                [/ﾂｷ/g, '-'], [/窶｢/g, '-'], [/�/g, ''], [/•/g, '-']
+            ];
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+            const nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            for (const n of nodes){
+                let t = n.nodeValue;
+                for (const [re, rep] of replacements) t = t.replace(re, rep);
+                n.nodeValue = t;
+            }
+        }
+
+        // ===== Description + Comments white panel & Related products =====
+        // Inject extra sections under the main grid once we render HTML
+        const styleExtra = document.createElement('style');
+        styleExtra.textContent = `
+          .white-section { margin: 20px auto; max-width: 1200px; padding: 0 20px; }
+          .panel-white { background:#fff; color:#111; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,.25); border:1px solid #e7e7e7; }
+          .panel-white .wrap { display:grid; grid-template-columns: 1.5fr 1fr; gap:20px; padding:24px; }
+          .panel-white h3 { margin:0 0 10px; font-size:20px; font-weight:800; color:#000; }
+          .panel-white .desc-body { color:#333; line-height:1.6; white-space:pre-wrap; }
+          .comment-item { border-bottom:1px solid #eee; padding:10px 0; }
+          .comment-item:last-child { border-bottom:none; }
+          .comment-meta { color:#777; font-size:12px; margin-bottom:4px; }
+          .comment-text { color:#222; }
+          .comment-form { margin-top:12px; display:grid; gap:8px; }
+          .comment-form input,.comment-form textarea { width:100%; background:#fafafa; border:1px solid #e0e0e0; border-radius:8px; padding:10px; color:#111; }
+          .comment-form button { align-self:start; background:#111; color:#fff; border:none; border-radius:8px; padding:10px 14px; cursor:pointer; font-weight:700; }
+          .comment-form .muted { color:#777; font-size:12px; }
+          .related-section { max-width:1200px; margin: 16px auto 40px; padding: 0 20px; }
+          .related-title { color:#fff; font-weight:800; font-size:20px; margin:12px 0; }
+          .related-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:14px; }
+          .rel-card { background:#141414; border:1px solid #2a2a2a; border-radius:12px; overflow:hidden; }
+          .rel-thumb { width:100%; aspect-ratio:1/1; background:#0f0f0f; display:flex; align-items:center; justify-content:center; }
+          .rel-thumb img { width:100%; height:100%; object-fit:cover; }
+          .rel-body { padding:10px; }
+          .rel-title { color:#fff; font-weight:700; font-size:14px; margin-bottom:6px; line-height:1.3; }
+          .rel-price { color:#d4af37; font-weight:800; }
+          @media (max-width: 768px){
+            .related-grid { grid-template-columns: repeat(2, 1fr); }
+            .panel-white .wrap { grid-template-columns: 1fr; }
+          }
+        `;
+        document.head.appendChild(styleExtra);
+
+        function injectExtraSections(product){
+          const host = document.getElementById('product-content');
+          if(!host) return;
+          const holder = document.createElement('div');
+          holder.innerHTML = `
+            <div class="white-section">
+              <div class="panel-white">
+                <div class="wrap">
+                  <div>
+                    <h3>Description</h3>
+                    <div id="descContent" class="desc-body">${escapeHtmlReview(product.description || 'No description.')}</div>
+                  </div>
+                  <div>
+                    <h3>Comments</h3>
+                    <div id="commentsList"></div>
+                    <div class="comment-form">
+                      <input id="cName" type="text" placeholder="Your name (optional)">
+                      <textarea id="cText" rows="3" placeholder="Write a comment..."></textarea>
+                      <div class="muted">No login required. Be respectful.</div>
+                      <button id="cSubmit">Post Comment</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="related-section">
+              <div class="related-title">Recommended for you</div>
+              <div id="relatedGrid" class="related-grid"></div>
+            </div>`;
+          host.appendChild(holder);
+          // Bind submit
+          const btn = document.getElementById('cSubmit');
+          if(btn){ btn.addEventListener('click', postComment); }
+        }
+
+        function renderComments(list){
+          const wrap = document.getElementById('commentsList'); if(!wrap) return;
+          if(!list || !list.length){ wrap.innerHTML = '<div class="muted">No comments yet.</div>'; return; }
+          wrap.innerHTML = list.map(x=>`<div class='comment-item'>
+            <div class='comment-meta'>${escapeHtmlReview(x.name||'Guest')} · ${new Date(x.created_at||Date.now()).toLocaleString()}</div>
+            <div class='comment-text'>${escapeHtmlReview(x.text||'')}</div>
+          </div>`).join('');
+        }
+
+        async function loadComments(productId){
+          const key = 'comments_'+productId;
+          let local = [];
+          try { local = JSON.parse(localStorage.getItem(key)||'[]'); } catch(_) {}
+          // Try Supabase if table exists; ignore errors
+          try{
+            const { data } = await supabase.from('product_comments')
+              .select('*')
+              .eq('product_id', productId)
+              .order('created_at',{ascending:false})
+              .limit(50);
+            if (Array.isArray(data) && data.length){
+              // merge local unique
+              const merged = [...data, ...local];
+              return merged.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+            }
+          }catch(_){ /* ignore if table not found */ }
+          return local.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+        }
+
+        async function postComment(){
+          const p = window.currentProduct; if(!p) return;
+          const name = document.getElementById('cName')?.value.trim() || 'Guest';
+          const text = document.getElementById('cText')?.value.trim();
+          if(!text) return alert('Please write a comment.');
+          const obj = { product_id: p.id, name, text, created_at: new Date().toISOString() };
+          // local save
+          const key = 'comments_'+p.id; const arr = JSON.parse(localStorage.getItem(key)||'[]'); arr.unshift(obj); localStorage.setItem(key, JSON.stringify(arr));
+          // optimistic UI
+          renderComments(arr);
+          document.getElementById('cText').value='';
+          // try remote insert
+          try{ await supabase.from('product_comments').insert(obj); }catch(_){ /* ignore */ }
+        }
+
+        async function initCommentsUI(product){
+          try{
+            injectExtraSections(product);
+            const list = await loadComments(product.id);
+            renderComments(list);
+          }catch(e){ console.warn('comments init error', e); }
+        }
+
+        async function loadRelatedProducts(product){
+          const grid = document.getElementById('relatedGrid'); if(!grid) return;
+          grid.innerHTML = '<div style="grid-column:1/-1;color:#aaa;text-align:center;padding:20px;">Loading related products...</div>';
+          try{
+            let q = supabase.from('products').select('*, product_images (image_url, is_thumbnail)')
+              .eq('status','published')
+              .neq('id', product.id)
+              .order('created_at',{ascending:false})
+              .limit(8);
+            if(product.category_id){ q = q.eq('category_id', product.category_id); }
+            const { data, error } = await q;
+            let items = data||[];
+            if(error) throw error;
+            if(!items.length){
+              const { data: any } = await supabase.from('products').select('*, product_images (image_url, is_thumbnail)')
+                .eq('status','published').neq('id', product.id).order('created_at',{ascending:false}).limit(8);
+              items = any || [];
+            }
+            grid.innerHTML = items.map(p=>{
+              const thumb = p.product_images?.find(x=>x.is_thumbnail)?.image_url || p.product_images?.[0]?.image_url || 'https://via.placeholder.com/400x400?text=No+Image';
+              const price = Number(p.discount_price||p.price||0).toFixed(2);
+              return `<a class='rel-card' href='product-new.html?slug=${p.slug}'>
+                  <div class='rel-thumb'><img src='${thumb}' alt='${escapeHtmlReview(p.title||'')}'></div>
+                  <div class='rel-body'>
+                    <div class='rel-title'>${escapeHtmlReview(p.title||'')}</div>
+                    <div class='rel-price'>$${price}</div>
+                  </div>
+                </a>`;
+            }).join('');
+          }catch(e){
+            grid.innerHTML = '<div style="grid-column:1/-1;color:#e57373;text-align:center;padding:20px;">Failed to load related products.</div>';
+          }
+        }
+
+        function selectThumb(i) {
+            if (!window.galleryItems || !window.galleryItems.length) return;
+            window.galleryIndex = ((i % window.galleryItems.length) + window.galleryItems.length) % window.galleryItems.length;
+            const cur = window.galleryItems[window.galleryIndex];
+            const main = document.getElementById('mainMedia');
+            if (main) main.innerHTML = renderMainMedia(cur, window.currentProduct?.title);
+            document.querySelectorAll('.thumb-item').forEach((el,idx)=>{
+                el.classList.toggle('active', idx===window.galleryIndex);
+            });
+        }
+        function prevImage(){ if(!window.galleryItems) return; selectThumb(window.galleryIndex-1); }
+        function nextImage(){ if(!window.galleryItems) return; selectThumb(window.galleryIndex+1); }
+        
+        function updateLocalCartCount(){
+            try{
+                let count = 0;
+                if (typeof EmbropCart !== 'undefined') {
+                    count = EmbropCart.getCount();
+                } else {
+                    const cart = JSON.parse(localStorage.getItem('embrop_cart')||'[]');
+                    count = cart.reduce((s,i)=>s + (i.quantity||0), 0);
+                }
+                const el = document.getElementById('localCartCount');
+                if (el) el.textContent = `Cart: ${count}`;
+            } catch(e){ /* noop */ }
+        }
+        
+        // ===== Wishlist (favorite) =====
+        async function initFavoriteButton(productId){
+            try{
+                const btn = document.querySelector('.favorite-btn');
+                if(!btn) return;
+                btn.id = 'favoriteBtn';
+                const user = await EmbropAuth.getCurrentUser();
+                if(!user){
+                    btn.onclick = ()=> alert('Please login to save to wishlist');
+                    return;
+                }
+                let saved = false;
+                try { saved = await EmbropWishlist.isInWishlist(productId); } catch(_) {}
+                const refresh = ()=>{ btn.textContent = saved ? '\u2665 Saved' : '\u2661 Save'; };
+                refresh();
+                btn.onclick = async ()=>{ saved = await EmbropWishlist.toggle(productId); refresh(); };
+            }catch(e){ console.warn('favorite init error', e); }
+        }
+
+        // ===== Reviews UI =====
+        function escapeHtmlReview(s=''){ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+        function starsHtml(n){ const r=Math.round(n); return '&#9733;'.repeat(r) + '&#9734;'.repeat(5-r); }
+                function generateDummyReviews(product){
+            const texts = [
+                'Designs are super clean. Stitches perfectly!',
+                'High quality and easy to use. Recommended!',
+                'Exactly what I needed for my project.',
+                'Beautiful details. Will buy again!',
+                'Great value and instant download worked flawlessly.'
+            ];
+            const slug = (product?.slug||'prod');
+            let seed = 0; for (let i=0;i<slug.length;i++) seed = (seed*31 + slug.charCodeAt(i))>>>0;
+            const rand = (m)=>{ seed = (1103515245*seed+12345)>>>0; return (seed>>>0)%m; };
+            const count = 4 + rand(3);
+            const base = new Date();
+            const list = [];
+            for(let i=0;i<count;i++){
+                const rating = 4 + (rand(2)===0?1:0);
+                const comment = texts[rand(texts.length)];
+                const agoDays = 3 + rand(30);
+                const created = new Date(base.getTime() - agoDays*24*3600*1000).toISOString();
+                list.push({ rating, comment, created_at: created });
+            }
+            return list;
+        }
+        function renderReviewsList(arr){
+            const list = document.getElementById('reviewsList'); if(!list) return;
+            if(!arr || !arr.length){ list.innerHTML = '<div class="muted">No reviews yet.</div>'; return; }
+            list.innerHTML = arr.map(rv=>{
+                const when = new Date(rv.created_at).toLocaleDateString();
+                return `<div style='border:1px solid #2a2a2a;border-radius:10px;padding:10px;'>
+                    <div style='font-size:12px;color:#aaa;'>${when}</div>
+                    <div style='color:#ffcf33;'>${starsHtml(rv.rating||0)}</div>
+                    <div style='color:#c8c8c8;'>${escapeHtmlReview(rv.comment||'')}</div>
+                </div>`;
+            }).join('');
+            const avg = arr.length ? (arr.reduce((s,r)=>s+(Number(r.rating)||0),0)/arr.length) : 0;
+            const line = document.getElementById('ratingLine'); if(line) line.innerHTML = `${starsHtml(avg)} (${avg.toFixed(1)})`;
+            const c = document.getElementById('reviewsCount'); if(c) c.textContent = arr.length;
+        }
+        async function initReviewsUI(product){
+            try{
+                let list = Array.isArray(product.reviews) ? product.reviews : [];
+                if (!list.length) { list = generateDummyReviews(product); product.reviews = list; }
+                renderReviewsList(list);
+                const wrap = document.getElementById('reviewFormWrap'); if(!wrap) return;
+                const user = await EmbropAuth.getCurrentUser();
+                if(!user){ wrap.innerHTML = '<div class="muted">Login to leave a review.</div>'; return; }
+                const can = await EmbropReviews.hasPurchased(product.id);
+                if(!can.ok){ wrap.innerHTML = '<div class="muted">Purchase required to review.</div>'; return; }
+                wrap.innerHTML = `
+                    <div style='border-top:1px solid #2a2a2a;margin-top:10px;padding-top:10px;'>
+                        <div style='font-weight:700;margin-bottom:6px;'>Leave a review</div>
+                        <div style='display:flex;gap:8px;align-items:center;margin-bottom:6px;'>
+                            <label>Rating:</label>
+                            <select id='rvRating' style='background:#0f0f0f;border:1px solid #2a2a2a;color:#fff;padding:6px;border-radius:6px;'>
+                                <option value='5'>&#9733;&#9733;&#9733;&#9733;&#9733;</option>
+                                <option value='4'>&#9733;&#9733;&#9733;&#9733;&#9734;</option>
+                                <option value='3'>&#9733;&#9733;&#9733;&#9734;&#9734;</option>
+                                <option value='2'>&#9733;&#9733;&#9734;&#9734;&#9734;</option>
+                                <option value='1'>&#9733;&#9734;&#9734;&#9734;&#9734;</option>
+                            </select>
+                        </div>
+                        <textarea id='rvComment' rows='3' placeholder='Write your comment...' style='width:100%;background:#0f0f0f;border:1px solid #2a2a2a;color:#fff;border-radius:8px;padding:8px;'></textarea>
+                        <button id='rvSubmit' class='btn-etsy-secondary' style='margin-top:8px;'>Submit Review</button>
+                    </div>`;
+                document.getElementById('rvSubmit').onclick = async ()=>{
+                    try{
+                        const rating = parseInt(document.getElementById('rvRating').value,10) || 5;
+                        const comment = document.getElementById('rvComment').value || '';
+                        await EmbropReviews.create(product.id, rating, comment);
+                        product.reviews = [...(product.reviews||[]), { rating, comment, created_at: new Date().toISOString() }];
+                        renderReviewsList(product.reviews);
+                        document.getElementById('rvComment').value='';
+                    }catch(e){ alert(e.message||e); }
+                };
+            }catch(e){ console.warn('reviews ui error', e); }
+        }
+        
+        function addToCart() {
+            if (!window.currentProduct) {
+                alert('Product data not loaded');
+                return;
+            }
+            
+            const product = window.currentProduct;
+            const quantity = parseInt(document.getElementById('quantityInput')?.value) || 1;
+            const thumbnail = product.product_images?.find(img => img.is_thumbnail)?.image_url || 
+                            product.product_images?.[0]?.image_url || 
+                            'https://via.placeholder.com/100';
+            
+            // Add to cart using EmbropCart
+            if (typeof EmbropCart !== 'undefined') {
+                EmbropCart.addToCart({
+                    id: product.id,
+                    title: product.title,
+                    price: product.discount_price || product.price,
+                    thumbnail: thumbnail,
+                    quantity: quantity
+                });
+                
+                // Update button to show success
+                const btn = document.getElementById('addToCartBtn');
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<i class="fa fa-check"></i> Added!';
+                btn.style.background = '#27ae60';
+                btn.style.color = '#fff';
+                updateLocalCartCount();
+                
+                // Reset after 2 seconds
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.style.background = '';
+                    btn.style.color = '';
+                }, 2000);
+                
+            } else {
+                alert('Cart system not loaded. Please refresh the page.');
+            }
+        }
+        
+        function buyNow() {
+            if (!window.currentProduct) {
+                alert('Product data not loaded');
+                return;
+            }
+            
+            // Add to cart first
+            const product = window.currentProduct;
+            const quantity = parseInt(document.getElementById('quantityInput')?.value) || 1;
+            const thumbnail = product.product_images?.find(img => img.is_thumbnail)?.image_url || 
+                            product.product_images?.[0]?.image_url || 
+                            'https://via.placeholder.com/100';
+            
+            if (typeof EmbropCart !== 'undefined') {
+                // Clear cart first for buy now
+                EmbropCart.clearCart();
+                
+                // Add this product
+                EmbropCart.addToCart({
+                    id: product.id,
+                    title: product.title,
+                    price: product.discount_price || product.price,
+                    thumbnail: thumbnail,
+                    quantity: quantity
+                });
+                
+                updateLocalCartCount();
+                // Redirect to checkout
+                window.location.href = 'checkout.html';
+            } else {
+                alert('Cart system not loaded. Please refresh the page.');
+            }
+        }
+        
+        function addToWishlist() {
+            if (!window.currentProduct) {
+                alert('Product data not loaded');
+                return;
+            }
+            
+            // TODO: Implement wishlist functionality
+            alert('Wishlist feature coming soon!');
+        }
+        
+        // Size and color selection
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('size-option')) {
+                document.querySelectorAll('.size-option').forEach(opt => opt.classList.remove('active'));
+                e.target.classList.add('active');
+            }
+            
+            if (e.target.classList.contains('color-option')) {
+                document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
+                e.target.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>

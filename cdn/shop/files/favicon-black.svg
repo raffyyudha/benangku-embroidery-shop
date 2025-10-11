@@ -1,0 +1,13 @@
+<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <!-- Black background -->
+  <rect width="32" height="32" fill="#000000" rx="4"/>
+  
+  <!-- Golden E logo centered -->
+  <g transform="translate(6, 4) scale(0.6)">
+    <path d="M20 2C22.2091 2 24 3.79086 24 6V8H22V6C22 4.89543 21.1046 4 20 4H4C2.89543 4 2 4.89543 2 6V18C2 19.1046 2.89543 20 4 20H20C21.1046 20 22 19.1046 22 18V16H24V18C24 20.2091 22.2091 22 20 22H4C1.79086 22 0 20.2091 0 18V6C0 3.79086 1.79086 2 4 2H20Z" 
+          fill="#d4af37"/>
+    <path d="M12 8C13.1046 8 14 8.89543 14 10C14 11.1046 13.1046 12 12 12C10.8954 12 10 11.1046 10 10C10 8.89543 10.8954 8 12 8Z" 
+          fill="#d4af37"/>
+    <rect x="8" y="14" width="8" height="2" fill="#d4af37"/>
+  </g>
+</svg>
